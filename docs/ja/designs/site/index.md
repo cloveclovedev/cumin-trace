@@ -175,15 +175,16 @@ Starlight の `locales` に `root` の1つだけを置き、`lang` を `ja`、`l
 - 採らなかった案: キーを `title` にする。文書のタイトルと同じ言葉になる。
 - 細部: [ファイルと設定](files.md) の「設定」
 
-### すべてのページで、CSS だけで本文の幅、画像の角、箇条書きの行の間を変える
+### すべてのページで、CSS だけで本文のデザインを変える
 
-`requirements.css` が、すべてのページで、`:root` の `--sl-content-width` を `60rem` (既定は `45rem`) にする。本文の画像 (`.sl-markdown-content img`) の角を、`border-radius: 0.5rem` で丸める。要件の枠と同じ値である。箇条書きの項目の間の余白 (Starlight の既定は `0.25rem`) を `0` にする。項目の間に空行のある箇条書きでは、各項目が段落になり、Starlight は段落の下に `1.25rem` の余白を付ける。その余白と、項目の中の入れ子の箇条書きの前の余白も `0` にする (`CTR-SITE-014`)。
+`requirements.css` が、すべてのページで、`:root` の `--sl-content-width` を `60rem` (既定は `45rem`) にする。本文の画像 (`.sl-markdown-content img`) の角を、`border-radius: 0.5rem` で丸める。要件の枠と同じ値である。箇条書きの項目の間の余白 (Starlight の既定は `0.25rem`) を `0` にする。項目の間に空行のある箇条書きでは、各項目が段落になり、Starlight は段落の下に `1.25rem` の余白を付ける。その余白と、項目の中の入れ子の箇条書きの前の余白も `0` にする。表の文字と余白、見出しの文字、本文の行の間も小さくする (`CTR-SITE-014`)。値は [ファイルと設定](files.md) にある。
 
 - 理由: `CTR-SITE-014` は、サイトのすべてのページの本文を広げ、画像の角を丸めることを求める。ページを選ぶ決まりは要らない。Starlight は、本文の枠 (`.sl-container`) と本文の欄 (`.main-pane`) の両方の幅を `--sl-content-width` から決める。変数を変えれば、両方が同じに広がる。Starlight には角の丸みの変数がないので、値を書く。
 - 採らなかった案: 要件の枠 (`section.requirement`) を持つページだけを、CSS の `:has()` で選んで広げる。設計文書のページが狭いまま残り、`CTR-SITE-014` に合わない。
 - 採らなかった案: `.sl-container` の `max-width` だけを広げる。`.main-pane` の幅は変わらないので、画面の幅が 120rem ほどになるまで、本文はほとんど広がらない。
 - 採らなかった案: `--sl-content-width` を、自分自身の値から計算し直す (`calc(var(--sl-content-width) * 4 / 3)`)。CSS の変数の循環になり、無効になる。
 - 採らなかった案: プラグインで、箇条書きの項目の段落を外す。CSS だけで、空行のある箇条書きも詰まり、設計文書のページにも同じに効く。
+- 採らなかった案: 表の先頭の列に最小幅 (`7rem`) を付ける。番号だけの列にも余白が残る。最小幅なしで困るのは、要件のIDがハイフンで折れる表だけなので、IDのリンクを折らないことで防ぐ。
 - Starlight の本文の CSS は cascade layer (`@layer starlight.content`) の中にある (`@astrojs/starlight` 0.42.6 の `style/markdown.css`)。layer の外の `requirements.css` の規則は、詳細度によらず layer の中の規則に勝つ (CSS の cascade layer の決まり)。
 - 細部: [ファイルと設定](files.md) の「テンプレートのファイル」
 

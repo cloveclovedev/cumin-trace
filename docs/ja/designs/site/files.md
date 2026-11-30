@@ -16,7 +16,7 @@
 | 6 | `site/src/settings.mjs` | `.cumin-trace.toml` を読み、既定値を補う。サイトの名前を決める (`siteName()`) | `CTR-SITE-002`、`CTR-SITE-013` |
 | 7 | `site/src/content.config.mjs` | `docs` のコレクションと、`title` を補うローダー | `CTR-SITE-002`、`CTR-SITE-009` |
 | 8 | `site/src/requirements.mjs` | アンカー、枠、検証の枠、参照のリンク、文書のリンク、`.puml` の折りたたみ、図を開くスクリプトの文、文書の最初の見出しとタイトル、サイドバーの項目 (`sidebar()`) | `CTR-SITE-003`、`CTR-SITE-006`、`CTR-SITE-007`、`CTR-SITE-010`、`CTR-SITE-011`、`CTR-SITE-015`、`CTR-SITE-016` |
-| 9 | `site/src/requirements.css` | 要件の枠、検証の枠、ID の見た目。すべてのページの本文の幅、本文の画像の角、箇条書きの行の間。ダッシュボードのタイルの地図と要件の一覧 | `CTR-SITE-006`、`CTR-SITE-014`、`CTR-SITE-016`、`CTR-DASH-001` |
+| 9 | `site/src/requirements.css` | 要件の枠、検証の枠、ID の見た目。すべてのページの本文の幅、本文の画像の角、箇条書きの行の間、表、見出しの文字、本文の行の間。ダッシュボードのタイルの地図と要件の一覧 | `CTR-SITE-006`、`CTR-SITE-014`、`CTR-SITE-016`、`CTR-DASH-001` |
 | 10 | `site/src/dashboard.mjs` | `trace.json` を読み、ダッシュボードの値とリンクを作る ([ダッシュボードのページ](../dashboard/page.md) の「ファイル」) | `CTR-DASH-001`、`CTR-DASH-005`、`CTR-DASH-006` |
 | 11 | `site/src/pages/dashboard.astro` | ダッシュボードのページ | `CTR-DASH-001`、`CTR-DASH-005`、`CTR-DASH-006`、`CTR-DASH-007` |
 | 12 | `site/scripts/check-site.mjs` | 出力の HTML を調べる | `CTR-SITE-001` から `CTR-SITE-013`、`CTR-DASH-001`、`CTR-DASH-005` から `CTR-DASH-007` |
@@ -28,6 +28,8 @@
 - `requirements.css` の本文のデザイン (`CTR-SITE-014`): すべてのページに当てる。
   - 幅: `:root` で、`--sl-content-width` を `60rem` にする。Starlight 0.42.6 の既定は `45rem` である。`.sl-container` の `max-width` だけでなく、`.main-pane` の幅も、この変数から決まる (`TwoColumnContent.astro`)。`max-width` だけを広げると、画面の幅が 120rem ほどになるまで、本文はほとんど広がらない。決まった値なので、変数の循環にならない。
   - 角: `.sl-markdown-content img` (本文のすべての画像) の `border-radius` を `0.5rem` にする。要件の枠と同じ値である。Starlight に角の丸みの変数はない。
+  - 見出しと行の間: `:root` で、`--sl-text-h1` から `--sl-text-h5` を1段ずつ小さくし、`--sl-line-height` を `1.65` (既定は `1.75`) にする。`--sl-text-body` は変えない。Starlight 0.42.6 の本文の文字は、この変数を使わない。
+  - 表: 文字を `0.8125rem`、行の間を `1.45`、セルの余白を `0.25rem 0.6rem` (既定は `0.5rem 1rem`) にする。見出しの行と、マウスを乗せた行に、背景を付ける。先頭の列は文節で折り、要件のIDのリンクは折らない。見出しの行は、幅 `50rem` 以上の画面でだけ折らない。
   - Starlight 0.42.6 の `.sl-container` と `.main-pane` の規則は、`@layer starlight.core` の中にある (タグの `ContentPanel.astro` と `TwoColumnContent.astro`)。layer の外の規則は、layer の中の規則より優先される。`customCss` の規則は、どの layer の外にも置かれる。ビルドした CSS (`site/dist/_astro/common.*.css`) で、`:root{--sl-content-width:60rem}`、`.sl-markdown-content img{border-radius:.5rem}`、`section.requirement{` の前の `{` と `}` の数は等しく、`@layer starlight.*{` のブロックの外にある。
 
 ## 設定
@@ -118,7 +120,7 @@ base = "/cumin-trace/"
 
 ファイルの種類は限らない。Starlight は既定で、検索の索引 (Pagefind) の `.pf_meta`、`.pf_fragment`、`.pf_index`、`.wasm` などを `site/dist/pagefind/` に書く (推測)。これらは静的なファイルである。
 
-`CTR-SITE-007` の拡大の見た目と、配信先での動き (`CTR-SITE-008`) は、Maintainer が `demo` で見る。`CTR-SITE-014` の幅、角、箇条書きの行の間は HTML に現れないので、`check-site` の行を持たない。Maintainer が、要件のページと設計文書のページで `inspection` で見る。`CTR-SITE-016` の小さな枠の見た目は、Maintainer が `demo` で見る。
+`CTR-SITE-007` の拡大の見た目と、配信先での動き (`CTR-SITE-008`) は、Maintainer が `demo` で見る。`CTR-SITE-014` の幅、角、箇条書きの行の間、表、見出しの文字、本文の行の間は HTML に現れないので、`check-site` の行を持たない。Maintainer が、要件のページと設計文書のページで `inspection` で見る。`CTR-SITE-016` の小さな枠の見た目は、Maintainer が `demo` で見る。
 
 `CTR-SITE-013` の3つの順は、次の文書群で分かれる。
 
