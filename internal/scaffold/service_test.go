@@ -43,6 +43,7 @@ func readFile(t *testing.T, root, name string) string {
 // skillLines is the output of init for the files of the skill, the script
 // of the diagrams, the site, and the workflows, which come last in every run.
 const skillLines = "written .claude/skills/cumin-trace-docs/SKILL.md\n" +
+	"written .claude/skills/cumin-trace-docs/templates/top.md\n" +
 	"written .claude/skills/cumin-trace-docs/templates/entry.md\n" +
 	"written .claude/skills/cumin-trace-docs/templates/overview.md\n" +
 	"written .claude/skills/cumin-trace-docs/templates/technology.md\n" +
@@ -80,7 +81,7 @@ func checkPasses(t *testing.T, root string) {
 }
 
 // CTR-TPL-001, CTR-TPL-003: in an empty directory, init with a prefix and an
-// area writes the settings, the entry page, and the area page with its
+// area writes the settings, the index, and the area page with its
 // diagram, with the values of the arguments. The format check passes at once.
 func TestWritesTheTemplatesWithAnAreaThatPassTheCheck(t *testing.T) {
 	root := t.TempDir()
@@ -88,6 +89,7 @@ func TestWritesTheTemplatesWithAnAreaThatPassTheCheck(t *testing.T) {
 	output := runInit(t, root, "PC", "TASK")
 
 	want := "written .cumin-trace.toml\n" +
+		"written docs/ja/index.md\n" +
 		"written docs/ja/requirements/index.md\n" +
 		"written docs/ja/requirements/overview.md\n" +
 		"written docs/ja/requirements/technology.md\n" +
@@ -106,7 +108,7 @@ func TestWritesTheTemplatesWithAnAreaThatPassTheCheck(t *testing.T) {
 		t.Errorf("settings do not hold the prefix and the area:\n%s", settings)
 	}
 	if entry := readFile(t, root, "docs/ja/requirements/index.md"); !strings.Contains(entry, "| `TASK` | [TASK](task/index.md) |") {
-		t.Errorf("the entry page has no row of the area:\n%s", entry)
+		t.Errorf("the index has no row of the area:\n%s", entry)
 	}
 	if page := readFile(t, root, "docs/ja/requirements/task/index.md"); !strings.Contains(page, "### `PC-TASK-001` ") {
 		t.Errorf("the area page has no example with the ID PC-TASK-001:\n%s", page)
@@ -123,6 +125,7 @@ func TestWritesTheTemplatesWithoutAnAreaThatPassTheCheck(t *testing.T) {
 	output := runInit(t, root, "PC", "")
 
 	want := "written .cumin-trace.toml\n" +
+		"written docs/ja/index.md\n" +
 		"written docs/ja/requirements/index.md\n" +
 		"written docs/ja/requirements/overview.md\n" +
 		"written docs/ja/requirements/technology.md\n" +
@@ -240,7 +243,32 @@ func idsIn(page, prefix string) []string {
 	return ids
 }
 
-// CTR-TPL-001: the entry page links to the overview, the technology page,
+// CTR-TPL-001, CTR-SITE-011: the top page links to every page that init
+// writes, with an area and without one, so that the sidebar of the site shows
+// each page once.
+func TestTheTopPageLinksToEveryPage(t *testing.T) {
+	for _, area := range []string{"TASK", ""} {
+		root := t.TempDir()
+		runInit(t, root, "PC", area)
+
+		top := readFile(t, root, TopPage)
+
+		for _, file := range Files(area) {
+			page, inDocs := strings.CutPrefix(file.Target, "docs/ja/")
+			if !inDocs || !strings.HasSuffix(page, ".md") || file.Target == TopPage {
+				continue
+			}
+			if strings.Count(top, "]("+page+")") != 1 {
+				t.Errorf("area %q: the top page does not link to %s once:\n%s", area, page, top)
+			}
+		}
+		if strings.Contains(top, "{{") {
+			t.Errorf("area %q: the top page holds a value to fill:\n%s", area, top)
+		}
+	}
+}
+
+// CTR-TPL-001: the index links to the overview, the technology page,
 // the glossary, the backlog, and the source code structure, as
 // docs/ja/designs/templates/files.md says.
 func TestTheEntryPageLinksToThePages(t *testing.T) {
@@ -251,7 +279,7 @@ func TestTheEntryPageLinksToThePages(t *testing.T) {
 
 	for _, link := range []string{"(overview.md)", "(technology.md)", "(glossary.md)", "(backlog.md)", "(../architecture/overview.md)"} {
 		if !strings.Contains(entry, link) {
-			t.Errorf("the entry page has no link %s:\n%s", link, entry)
+			t.Errorf("the index has no link %s:\n%s", link, entry)
 		}
 	}
 }
@@ -286,7 +314,7 @@ func TestKeepsAFileThatExists(t *testing.T) {
 
 	output := runInit(t, root, "PC", "TASK")
 
-	if !strings.HasPrefix(output, "skipped .cumin-trace.toml: already exists\nwritten docs/ja/requirements/index.md\n") {
+	if !strings.HasPrefix(output, "skipped .cumin-trace.toml: already exists\nwritten docs/ja/index.md\n") {
 		t.Errorf("got output:\n%s\nwant the settings skipped and the next file written", output)
 	}
 	if got := readFile(t, root, ".cumin-trace.toml"); got != existing {
