@@ -4,6 +4,7 @@ salt
 {T
  + <b>product repository | <b>what it is
  ++ .cumin-trace.toml | settings: product prefix, areas, label of requirement issues
+ ++ docs/ja/index.md | entry to all documents
  ++ docs/ja/requirements/ | requirement documents
  +++ index.md | entry page and the list of areas
  +++ overview.md | problem, goal, metrics, people, out of scope, phases
@@ -14,10 +15,9 @@ salt
  ++++ *.puml, *.svg | diagrams of the area
  +++ backlog.md | what is put off, with the reason and the trigger
  ++ scripts/render-diagrams.sh | renders .puml to .svg
- ++ .github/workflows/ | check of the format on pull requests
+ ++ .github/workflows/ | checks on pull requests
  ++ docs/ja/architecture/overview.md | code structure: diagram, packages, designs
  ++ .claude/skills/ | skill for writing requirements and designs, with the templates
- ++ site/ | Starlight site
 }
 }
 @enduml
