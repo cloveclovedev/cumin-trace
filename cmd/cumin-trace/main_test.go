@@ -186,7 +186,7 @@ func TestVersionPrintsOneLineWithoutAVersion(t *testing.T) {
 
 // CTR-CMD-001: the usage line names every command of the table.
 func TestTheUsageLineNamesEveryCommand(t *testing.T) {
-	for _, command := range []string{"check", "export", "init <prefix> [<area>]", "trace", "version"} {
+	for _, command := range []string{"check", "export", "init <prefix> [<area>]", "site", "trace", "version"} {
 		if !strings.Contains(usage, "cumin-trace "+command) {
 			t.Errorf("usage %q does not name %q", usage, "cumin-trace "+command)
 		}
@@ -205,6 +205,7 @@ func TestWrongArgumentsPrintTheUsageAndWriteNoFile(t *testing.T) {
 		{"an unknown command", []string{"show"}},
 		{"an extra argument to check", []string{"check", "docs"}},
 		{"an extra argument to export", []string{"export", "x"}},
+		{"an extra argument to site", []string{"site", "x"}},
 		{"an extra argument to trace", []string{"trace", "now"}},
 		{"an extra argument to version", []string{"version", "now"}},
 	}
@@ -224,6 +225,37 @@ func TestWrongArgumentsPrintTheUsageAndWriteNoFile(t *testing.T) {
 				t.Errorf("got exit code %d, stdout %q, stderr %q, %d files; want not 0, stderr %q, and no file", code, stdout.String(), stderr.String(), len(entries), wantStderr)
 			}
 		})
+	}
+}
+
+// CTR-SITE-001, CTR-SITE-009: the command writes the site template, with no
+// token and no network.
+func TestSiteExitsWithZeroWhenTheTemplateIsWritten(t *testing.T) {
+	root := t.TempDir()
+	var stdout, stderr bytes.Buffer
+
+	code := run([]string{"site"}, root, &stdout, &stderr)
+
+	if code != 0 || stdout.String() != "written .cumin-trace/site\n" || stderr.String() != "" {
+		t.Errorf("got exit code %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+	if _, err := os.Stat(filepath.Join(root, ".cumin-trace", "site", "package.json")); err != nil {
+		t.Error(err)
+	}
+}
+
+// CTR-SITE-001: a template that cannot be written ends the command with 2.
+func TestSiteExitsWithTwoWhenTheTemplateCannotBeWritten(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, ".cumin-trace"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+
+	code := run([]string{"site"}, root, &stdout, &stderr)
+
+	if want := "cumin-trace: .cumin-trace is not a directory\n"; code != 2 || stderr.String() != want {
+		t.Errorf("got exit code %d, stderr %q; want 2 and %q", code, stderr.String(), want)
 	}
 }
 

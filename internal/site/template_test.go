@@ -1,4 +1,4 @@
-package scaffold
+package site
 
 import (
 	"encoding/json"
@@ -8,24 +8,6 @@ import (
 
 	"github.com/cloveclovedev/cumin-trace/templates"
 )
-
-// CTR-SITE-001: init writes every file of the site template into site/,
-// with the bytes of the embedded text, and a leading "." on the names that
-// go:embed cannot hold.
-func TestWritesTheSiteTemplateWithTheEmbeddedBytes(t *testing.T) {
-	root := t.TempDir()
-	runInit(t, root, "PC", "TASK")
-
-	for _, name := range siteFiles {
-		want, err := templates.Files.ReadFile(siteSource(name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got := readFile(t, root, "site/"+name); got != string(want) {
-			t.Errorf("site/%s does not hold the embedded bytes", name)
-		}
-	}
-}
 
 // CTR-SITE-001: the site pins every version: each dependency of package.json
 // is an exact version, the lock file holds the same versions, and the site
@@ -53,7 +35,7 @@ func TestTheSitePinsEveryVersion(t *testing.T) {
 		t.Fatal("package.json has no dependencies")
 	}
 	for name, version := range manifest.Dependencies {
-		if !releasePattern.MatchString("v" + version) {
+		if !exactVersion.MatchString(version) {
 			t.Errorf("%s has the version %q, want an exact version", name, version)
 		}
 		if got := lock.Packages["node_modules/"+name].Version; got != version {
@@ -66,7 +48,7 @@ func TestTheSitePinsEveryVersion(t *testing.T) {
 }
 
 // CTR-SITE-001: the site keeps the default look of Starlight. It replaces no
-// component, and its one style sheet, for the blocks of CTR-SITE-006, the
+// component, and its style sheet, for the blocks of CTR-SITE-006, the
 // width and the corners of CTR-SITE-014, and the progress on the dashboard
 // (CTR-DASH-001), takes every color from a variable of Starlight
 // (--sl-color-*): no hex, rgb, hsl, or named color such as white or red.
@@ -78,8 +60,8 @@ func TestTheSiteKeepsTheLookOfStarlightAndTakesItsColorsFromItsVariables(t *test
 	if strings.Contains(string(config), "components") {
 		t.Error("astro.config.mjs sets components, want the default look")
 	}
-	if !strings.Contains(string(config), `customCss: ["./src/requirements.css"]`) {
-		t.Error("astro.config.mjs does not set requirements.css as the one style sheet")
+	if !strings.Contains(string(config), `customCss: ["./src/requirements.css", ...customCss(root)]`) {
+		t.Error("astro.config.mjs does not set requirements.css and the style sheet of the product as the only ones")
 	}
 	css, err := templates.Files.ReadFile("site/src/requirements.css")
 	if err != nil {
@@ -110,6 +92,8 @@ func TestTheColorCheckFindsEveryColorThatIsNotAVariableOfStarlight(t *testing.T)
 		t.Errorf("found the colors %v in %q, want none", colors, css)
 	}
 }
+
+var exactVersion = regexp.MustCompile(`\A[0-9]+\.[0-9]+\.[0-9]+\z`)
 
 var (
 	cssComment     = regexp.MustCompile(`(?s)/\*.*?\*/`)

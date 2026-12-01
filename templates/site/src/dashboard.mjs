@@ -1,4 +1,4 @@
-// The values of the dashboard page, from site/trace.json, the output of
+// The values of the dashboard page, from .cumin-trace/trace.json, the output of
 // `cumin-trace trace` (docs/ja/designs/dashboard/page.md). The functions are
 // pure, apart from the reads of the trace and of the titles of the areas, and
 // run at build time only (CTR-DASH-007).
@@ -8,14 +8,14 @@ import { documentTitle } from "./requirements.mjs";
 
 const isString = (value) => typeof value === "string";
 
-// readTrace returns the trace of <root>/site/trace.json, or undefined when
-// the file is missing, is no JSON, or has not the form of the trace
+// readTrace returns the trace of <root>/.cumin-trace/trace.json, or undefined
+// when the file is missing, is no JSON, or has not the form of the trace
 // (CTR-DASH-006). It reads the file with readFileSync, so that a missing
 // file does not stop the build.
 export function readTrace(root) {
   let trace;
   try {
-    trace = JSON.parse(readFileSync(join(root, "site", "trace.json"), "utf8"));
+    trace = JSON.parse(readFileSync(join(root, ".cumin-trace", "trace.json"), "utf8"));
   } catch {
     return undefined;
   }

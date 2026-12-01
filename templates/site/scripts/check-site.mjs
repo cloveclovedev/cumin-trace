@@ -72,7 +72,7 @@ const id = `${settings.prefix}-[A-Z0-9]+-[0-9]{3}(?:\\.[1-9][0-9]*)?`;
 const config = readFileSync(join(site, "astro.config.mjs"), "utf8");
 if (/\badapter\s*:/.test(config)) problems.push("site/astro.config.mjs: the config has an adapter, want static files only");
 if (/\boutput\s*:\s*["'`]server["'`]/.test(config)) problems.push('site/astro.config.mjs: the config has output "server", want static files only');
-if (existsSync(join(dist, "_worker.js"))) problems.push("site/dist/_worker.js: the output has a server function, want static files only");
+if (existsSync(join(dist, "_worker.js"))) problems.push("dist/_worker.js: the output has a server function, want static files only");
 const documentPages = new Set();
 const dashboardURL = `${settings.base}dashboard/`;
 const dashboardFile = pageFile(dashboardURL);
@@ -86,7 +86,7 @@ for (const name of ["_functions", "functions", "server"]) {
   const files = statSync(dir).isDirectory() ? readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => !e.isDirectory()).map((e) => join(e.parentPath, e.name)) : [dir];
   const others = files.filter((file) => !documentPages.has(file));
   if (files.length === 0 || others.length > 0) {
-    problems.push(`site/dist/${name}: the output has a server function, want static files only: ${others.map((file) => relative(dist, file)).join(", ") || "an empty directory"}`);
+    problems.push(`dist/${name}: the output has a server function, want static files only: ${others.map((file) => relative(dist, file)).join(", ") || "an empty directory"}`);
   }
 }
 
@@ -98,7 +98,7 @@ for (const name of ["_functions", "functions", "server"]) {
 for (const file of readdirSync(dist, { recursive: true, withFileTypes: true })) {
   const path = join(file.parentPath, file.name);
   if (file.isFile() && file.name === "index.html" && !documentPages.has(path) && path !== dashboardFile) {
-    problems.push(`site/dist/${relative(dist, path)}: the page is at no URL of pageURL()`);
+    problems.push(`dist/${relative(dist, path)}: the page is at no URL of pageURL()`);
   }
 }
 for (const path of documentPages) {
@@ -449,7 +449,7 @@ for (const entry of existsSync(docs) ? readdirSync(docs, { recursive: true, with
 
 // CTR-DASH-001, CTR-DASH-005: the dashboard page is in the output, and the
 // first link of the sidebar of each page goes to it. CTR-DASH-006: without a
-// valid site/trace.json, the body of the page is only the sentence of the
+// valid .cumin-trace/trace.json, the body of the page is only the sentence of the
 // failed read; with one, the <time> of the page has read_at as its datetime
 // and japanTime() of read_at as its text. CTR-DASH-001: the map of tiles and
 // the list have the categories of tree() with the titles of areaTitle(), and
@@ -467,10 +467,10 @@ for (const entry of existsSync(docs) ? readdirSync(docs, { recursive: true, with
   for (const path of [...documentPages, dashboardFile]) {
     if (!existsSync(path)) continue;
     const first = sidebarItems(readFileSync(path, "utf8")).find((item) => !item.group);
-    if (first?.url !== decoded(dashboardURL)) problems.push(`site/dist/${relative(dist, path)}: the first link of the sidebar goes to ${first?.url}, want ${dashboardURL}`);
+    if (first?.url !== decoded(dashboardURL)) problems.push(`dist/${relative(dist, path)}: the first link of the sidebar goes to ${first?.url}, want ${dashboardURL}`);
   }
   for (const file of readdirSync(dist, { recursive: true, withFileTypes: true })) {
-    if (file.name === "trace.json") problems.push(`site/dist/${relative(dist, join(file.parentPath, file.name))}: the output holds the trace`);
+    if (file.name === "trace.json") problems.push(`dist/${relative(dist, join(file.parentPath, file.name))}: the output holds the trace`);
   }
   // The body ends before the footer of Starlight.
   const content = body(html ?? "").split("<footer")[0];
@@ -479,7 +479,7 @@ for (const entry of existsSync(docs) ? readdirSync(docs, { recursive: true, with
     // The problem is above.
   } else if (trace === undefined) {
     if (plainText(content) !== plainText("GitHub を読めなかったため、進捗を表示できません。") || content.includes("<table")) {
-      problems.push(`${dashboardURL}: with no valid site/trace.json, the body is not only the sentence of the failed read`);
+      problems.push(`${dashboardURL}: with no valid .cumin-trace/trace.json, the body is not only the sentence of the failed read`);
     }
   } else {
     const time = content.match(/<p class="dashboard-read-at">[\s\S]*?<time datetime="([^"]*)">([\s\S]*?)<\/time>/);

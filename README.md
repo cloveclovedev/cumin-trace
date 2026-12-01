@@ -36,9 +36,8 @@ cumin-trace init <prefix> [<area>]
 | `.claude/skills/cumin-trace-docs/templates/` | The nine templates of the skill: the entry page, the overview, the technology page, the glossary, the backlog, the area page, the source code structure, and the entry and the detail of a design document |
 | `scripts/render-diagrams.sh` | The script that renders each PlantUML diagram (`.puml`) to SVG with Docker, as in cumin-works. Mode `0755` |
 | `tools/plantuml/Dockerfile` | The PlantUML image of the script, with a Japanese font |
-| `site/` | The Astro + Starlight site of the documents: `package.json` and `package-lock.json` with pinned versions, `.node-version`, `.gitignore`, `astro.config.mjs`, `src/settings.mjs`, `src/content.config.mjs`, `src/requirements.mjs`, `src/requirements.css`, and `scripts/check-site.mjs` |
 | `.github/workflows/cumin-trace-check.yml` | The workflow `cumin-trace check`. It runs the format check on every pull request with the release binary of the same version as `init` |
-| `.github/workflows/cumin-trace-site.yml` | The example workflow `cumin-trace site`. On a push to `main` and once a day, it runs `cumin-trace trace > site/trace.json` with the same release binary, then builds the site. A failed trace stops the job before the build. It has read permissions only and publishes nothing: add your own last step that publishes `site/dist/`. The publish step also needs its own write permissions |
+| `.github/workflows/cumin-trace-site.yml` | The example workflow `cumin-trace site`. On a push to `main` and once a day, it writes the site template with `cumin-trace site` and the progress with `cumin-trace trace > .cumin-trace/trace.json`, both with the same release binary, then builds the site. A failed trace stops the job before the build. It has read permissions only and publishes nothing: add your own last step that publishes `.cumin-trace/site/dist/`. The publish step also needs its own write permissions |
 
 Without an area, `init` writes `.cumin-trace.toml` with `areas = []`, and every page except the area page and its diagram. The skill still holds all nine templates. Its area template holds `<AREA>` in place of the area.
 
@@ -60,14 +59,26 @@ The files pass `cumin-trace check` at once. The design is in [docs/ja/designs/te
 
 The site shows every Markdown document under `docs/ja/` as one page. A document with no title in its frontmatter takes its first heading as its title. The site reads the documents where they are and changes no file under `docs/ja/`. It needs Node.js 22.22.0 or later, and no token.
 
-The first page of the sidebar is the dashboard (`<base>dashboard/`). It reads `site/trace.json`, the output of `cumin-trace trace`, at build time. It shows the time of the read in Japan time (`Asia/Tokyo`, for example `2026-10-17 18:10:55`), and the progress of the requirements: a map with one tile for each requirement, colored by its progress, and a list with one line for each requirement, with its requirement issues, milestones, and one small link for each implementation issue. Without a valid `site/trace.json`, the dashboard shows only that GitHub could not be read, and the other pages stay as they are. `dev-trace` writes `site/trace.json` only when the trace succeeds; pass the token as `GITHUB_TOKEN=$(gh auth token) npm --prefix site run dev-trace`. Git ignores `site/trace.json`.
+`cumin-trace site` writes the site template of the binary to `.cumin-trace/site/`. Git ignores `.cumin-trace/`. Run the command again after each update of cumin-trace: it removes what it wrote before and keeps `node_modules/` and `.cumin-trace/trace.json`. It changes nothing else in the repository. It stops, and removes nothing, when `.cumin-trace/site/` holds files that cumin-trace did not write.
+
+A product changes its site with two optional files, which the site reads where they are:
+
+| File | Content |
+|---|---|
+| `site/custom.css` | CSS, after the style sheet of the template |
+| `site/config.mjs` | Settings of Starlight, as the default export. A setting that the template sets (`title`, `locales`, `defaultLocale`, `sidebar`, `customCss`) stops the build |
+
+Other changes, such as component overrides, are not supported. The preview shows a change of `config.mjs` after a restart.
+
+The first page of the sidebar is the dashboard (`<base>dashboard/`). It reads `.cumin-trace/trace.json`, the output of `cumin-trace trace`, at build time. It shows the time of the read in Japan time (`Asia/Tokyo`, for example `2026-10-17 18:10:55`), and the progress of the requirements: a map with one tile for each requirement, colored by its progress, and a list with one line for each requirement, with its requirement issues, milestones, and one small link for each implementation issue. Without a valid `.cumin-trace/trace.json`, the dashboard shows only that GitHub could not be read, and the other pages stay as they are. `dev-trace` writes `.cumin-trace/trace.json` only when the trace succeeds; pass the token as `GITHUB_TOKEN=$(gh auth token) npm --prefix .cumin-trace/site run dev-trace`. Git ignores `.cumin-trace/trace.json`.
 
 ```sh
-npm --prefix site ci          # once; installs the pinned versions
-npm --prefix site run dev     # the preview
-npm --prefix site run dev-trace # runs cumin-trace trace into site/trace.json, then the preview
-npm --prefix site run build   # static files in site/dist/
-npm --prefix site run preview # serves site/dist/ with the base path
+cumin-trace site                           # after each update of cumin-trace
+npm --prefix .cumin-trace/site ci          # after cumin-trace site; installs the pinned versions
+npm --prefix .cumin-trace/site run dev     # the preview
+npm --prefix .cumin-trace/site run dev-trace # runs cumin-trace trace into .cumin-trace/trace.json, then the preview
+npm --prefix .cumin-trace/site run build   # static files in .cumin-trace/site/dist/
+npm --prefix .cumin-trace/site run preview # serves .cumin-trace/site/dist/ with the base path
 ```
 
 The optional table `[site]` of `.cumin-trace.toml` sets the site. `docs_dir` is the directory of the documents (default `docs/ja`); it holds `requirements_dir`. `base` is the base path of the site (default `/`); it starts and ends with `/`, with no empty, `.`, or `..` segment. `name` is the name of the site at the top left; it is not empty, not only white space, and holds no line break. With no `name`, the site takes the repository name from the URL of `origin`, then the prefix. `cumin-trace check` checks the three values.
@@ -183,13 +194,14 @@ The check prints nothing and exits with 0. `go test ./...` runs the same check i
 
 ## Build the site of this repository
 
-The site of this repository is in `site/`, written by `go run ./cmd/cumin-trace init CTR`. Its name `cumin-trace` and its base path `/cumin-trace/` are in `[site]` of `.cumin-trace.toml`, and nowhere else. It needs Node.js 22.22.0 or later.
+The site of this repository is built from the template that `go run ./cmd/cumin-trace site` writes. Its name `cumin-trace` and its base path `/cumin-trace/` are in `[site]` of `.cumin-trace.toml`, and nowhere else. It needs Node.js 22.22.0 or later.
 
 ```sh
-npm --prefix site ci                 # once; installs the pinned versions
-npm --prefix site run build          # static files in site/dist/
-npm --prefix site run preview        # serves site/dist/ under /cumin-trace/
-npm --prefix site run check-site     # builds, then checks the pages
+go run ./cmd/cumin-trace site                     # writes the template
+npm --prefix .cumin-trace/site ci                 # installs the pinned versions
+npm --prefix .cumin-trace/site run build          # static files in .cumin-trace/site/dist/
+npm --prefix .cumin-trace/site run preview        # serves .cumin-trace/site/dist/ under /cumin-trace/
+npm --prefix .cumin-trace/site run check-site     # builds, then checks the pages
 ```
 
-`go test ./...` checks that each file of `site/` is the same as the template in `templates/site/`, and that `site/` holds no other file outside `node_modules/`, `dist/`, and `.astro/`.
+`go test ./...` checks that the command writes each file of `templates/site/` as it is.

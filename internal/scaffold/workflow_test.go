@@ -110,7 +110,8 @@ func TestSkipsTheWorkflowWithoutTheVersionOfARelease(t *testing.T) {
 // CTR-DASH-008: after init with the binary of a release, the example
 // workflow runs on a push to main and on a schedule, with read permissions
 // only. It downloads the release binary of that version, writes the trace
-// to site/trace.json, and then builds the site. It publishes nothing.
+// to .cumin-trace/trace.json, and then builds the site that cumin-trace site
+// wrote. It publishes nothing.
 // CTR-TRC-010: the checkout fetches the whole git history, which the trace
 // reads, and keeps the token out of .git/config.
 func TestWritesTheWorkflowThatRebuildsTheSiteWithTheTrace(t *testing.T) {
@@ -126,10 +127,11 @@ func TestWritesTheWorkflowThatRebuildsTheSiteWithTheTrace(t *testing.T) {
 		`gh release download "$VERSION" --repo cloveclovedev/cumin-trace`,
 		"sha256sum --check -",
 		"GITHUB_TOKEN: ${{ github.token }}",
-		`cumin-trace-linux-amd64" trace > site/trace.json'`,
-		"node-version-file: site/.node-version",
-		"run: npm --prefix site ci\n",
-		"run: npm --prefix site run build\n",
+		`cumin-trace-linux-amd64" site'`,
+		`cumin-trace-linux-amd64" trace > .cumin-trace/trace.json'`,
+		"node-version-file: .cumin-trace/site/.node-version",
+		"run: npm --prefix .cumin-trace/site ci\n",
+		"run: npm --prefix .cumin-trace/site run build\n",
 		"with:\n          persist-credentials: false\n",
 		"          fetch-depth: 0\n      - name: Download cumin-trace\n",
 	} {

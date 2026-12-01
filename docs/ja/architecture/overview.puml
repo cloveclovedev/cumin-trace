@@ -6,8 +6,9 @@ skinparam componentStyle rectangle
 package "product repository" {
   file ".cumin-trace.toml" as toml
   file "docs/ja/requirements/**/*.md" as docs
-  folder "site/\nAstro + Starlight" as site
-  file "site/trace.json\nstdout of cumin-trace trace" as tracejson
+  folder ".cumin-trace/site/\nAstro + Starlight" as site
+  folder "site/\ncustom.css, config.mjs (optional)" as product
+  file ".cumin-trace/trace.json\nstdout of cumin-trace trace" as tracejson
 }
 
 package "cumin-trace" {
@@ -17,6 +18,7 @@ package "cumin-trace" {
   [internal/core\nread settings] as core
   [internal/export\nwrite requirements as JSON] as export
   [internal/scaffold\nwrite the templates (init)] as scaffold
+  [internal/site\nwrite the site template (site)] as sitecmd
   [templates\nembedded text (top level)] as templates
   [templates/site\nsite template] as tsite
   [internal/trace\ntrace requirements to issues] as trace
@@ -28,6 +30,7 @@ cloud "GitHub GraphQL API" as api
 cmd --> check : run
 cmd --> export : run
 cmd --> scaffold : run
+cmd --> sitecmd : run
 cmd --> trace : run
 export --> check : format check
 export --> requirement : read requirements
@@ -42,8 +45,9 @@ scaffold --> templates : reads
 scaffold --> core : name rule, paths
 scaffold --> toml : writes
 scaffold --> docs : writes
-scaffold --> tsite : reads
-scaffold --> site : writes
+sitecmd --> tsite : reads
+sitecmd --> site : writes
+site --> product : reads (build)
 site --> toml : reads
 site --> docs : reads (build)
 site --> tracejson : reads (dashboard page)
