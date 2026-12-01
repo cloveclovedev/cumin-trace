@@ -32,4 +32,4 @@ cumin-trace で使う技術と、それを選んだ理由を記述する。具�
 - Go は標準ライブラリを優先する。大きな部品や、安全性に関わる部品を自分で作り直すことはしない。よく保守されているライブラリがあれば、理由を添えて提案し、Maintainer の確認を得てから足す。
 - 個別のライブラリ (Markdown のパーサ、TOML のパーサなど) は、このページでは決めない。設計文書で選び、Pull Request で確認する。
 - 外部の API やライブラリは、使う前に公式文書で確かめる。Astro と Starlight は、固定したバージョンの公式文書を読む。
-- 共通のサイトの Astro、Starlight、Node.js のバージョンの固定と更新は、[サイトの設計](../designs/site/index.md) で決めた。
+- サイトのテンプレートの Astro、Starlight、Node.js のバージョンの固定と更新は、[サイトの設計](../designs/site/index.md) で決めた。

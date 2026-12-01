@@ -4,7 +4,7 @@ salt
 {T
  + <b>product repository | <b>what it is
  ++ .cumin-trace.toml | settings: product prefix, areas, label of requirement issues
- ++ docs/ja/index.md | entry to all documents
+ ++ docs/ja/index.md | top page of the documents
  ++ docs/ja/requirements/ | requirement documents
  +++ index.md | entry page and the list of areas
  +++ overview.md | problem, goal, metrics, people, out of scope, phases

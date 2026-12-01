@@ -29,7 +29,7 @@ cumin-trace は、次のコマンドを持つ。
 | `init <接頭辞> [<カテゴリ>]` | テンプレート、skill、図の描画のスクリプト、Pull Request の check とサイトの workflow を生成する | CTR-TPL-001、CTR-TPL-005、CTR-TPL-006、CTR-CHK-005、CTR-SITE-018 |
 | `check` | 書式検査をする | CTR-CHK-001 |
 | `export` | 要件を JSON で出力する | CTR-EXP-001 |
-| `site` | 共通のサイトを書き出す | CTR-SITE-001 |
+| `site` | サイトのテンプレートを書き出す | CTR-SITE-001 |
 | `trace` | 要件と要求Issueを対応づけ、結果を JSON で出力する | CTR-TRC-008 |
 | `version` | バージョンを表示する | CTR-CMD-002 |
 

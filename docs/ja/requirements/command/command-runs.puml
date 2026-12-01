@@ -7,7 +7,7 @@ actor Maintainer
 node "Own machine" as local {
   rectangle "init\n(once, when the product starts)" as init
   rectangle "check\n(while writing documents)" as check1
-  rectangle "site\n(write the common site)" as site1
+  rectangle "site\n(write the site template)" as site1
   rectangle "trace\n(preview of the dashboard)" as trace1
   rectangle "export\n(when a tool or an agent needs JSON)" as export
 }

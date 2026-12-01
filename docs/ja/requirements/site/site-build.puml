@@ -7,7 +7,7 @@ rectangle "cumin-trace site" as gen
 package "product repository" {
   file "docs/ja/**/*.md, *.svg" as docs
   folder "site/ (optional)\ncustom.css, config.mjs" as custom
-  folder ".cumin-trace/site/\ncommon site (not in git)" as common
+  folder ".cumin-trace/site/\nsite template (not in git)" as common
 }
 
 file "trace result\n(JSON)" as data
