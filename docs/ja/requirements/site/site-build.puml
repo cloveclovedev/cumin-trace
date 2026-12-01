@@ -2,19 +2,22 @@
 left to right direction
 skinparam shadowing false
 
+rectangle "cumin-trace site" as gen
+
 package "product repository" {
-  file "docs/ja/**/*.md\n(no frontmatter)" as md
-  file "*.svg next to\nthe documents" as svg
-  folder "site/\n(Astro + Starlight template)" as tpl
+  file "docs/ja/**/*.md, *.svg" as docs
+  folder "site/ (optional)\ncustom.css, config.mjs" as custom
+  folder ".cumin-trace/site/\nsite template (not in git)" as common
 }
 
 file "trace result\n(JSON)" as data
-rectangle "Starlight build\n(adds the title, an anchor for each ID,\nlinks on ID references)" as build
+rectangle "npm run build\n(Astro + Starlight)" as build
 folder "static site:\ndocuments + dashboard" as out
 
-md --> build
-svg --> build
-tpl --> build
+gen --> common : writes only here
+common --> build
+custom --> build : read in place
+docs --> build : read in place
 data --> build : dashboard only
 build --> out
 @enduml

@@ -1,0 +1,17 @@
+@startuml command-update
+skinparam shadowing false
+participant "cumin-trace" as ct
+participant "update tool" as bot
+participant "product repository" as repo
+participant "GitHub Actions" as ci
+actor Maintainer
+
+ct -> ct : release vX.Y.Z
+bot -> repo : pull request: one line,\nthe version of the action
+repo -> ci : run
+ci -> ct : get the binary, verify the checksum
+ci -> ci : check, site,\nbuild and check the site
+ci --> repo : result
+Maintainer -> repo : merge
+repo -> ci : site, build, publish
+@enduml
