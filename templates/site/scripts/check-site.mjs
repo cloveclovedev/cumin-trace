@@ -70,8 +70,8 @@ const id = `${settings.prefix}-[A-Z0-9]+-[0-9]{3}(?:\\.[1-9][0-9]*)?`;
 // the output directory of that name, so such a directory may hold the pages
 // of documents, and no other file.
 const config = readFileSync(join(site, "astro.config.mjs"), "utf8");
-if (/\badapter\s*:/.test(config)) problems.push("site/astro.config.mjs: the config has an adapter, want static files only");
-if (/\boutput\s*:\s*["'`]server["'`]/.test(config)) problems.push('site/astro.config.mjs: the config has output "server", want static files only');
+if (/\badapter\s*:/.test(config)) problems.push("astro.config.mjs: the config has an adapter, want static files only");
+if (/\boutput\s*:\s*["'`]server["'`]/.test(config)) problems.push('astro.config.mjs: the config has output "server", want static files only');
 if (existsSync(join(dist, "_worker.js"))) problems.push("dist/_worker.js: the output has a server function, want static files only");
 const documentPages = new Set();
 const dashboardURL = `${settings.base}dashboard/`;

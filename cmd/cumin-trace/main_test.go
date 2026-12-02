@@ -232,6 +232,9 @@ func TestWrongArgumentsPrintTheUsageAndWriteNoFile(t *testing.T) {
 // token and no network.
 func TestSiteExitsWithZeroWhenTheTemplateIsWritten(t *testing.T) {
 	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, ".cumin-trace.toml"), []byte("prefix = \"PC\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	var stdout, stderr bytes.Buffer
 
 	code := run([]string{"site"}, root, &stdout, &stderr)
@@ -247,6 +250,9 @@ func TestSiteExitsWithZeroWhenTheTemplateIsWritten(t *testing.T) {
 // CTR-SITE-001: a template that cannot be written ends the command with 2.
 func TestSiteExitsWithTwoWhenTheTemplateCannotBeWritten(t *testing.T) {
 	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, ".cumin-trace.toml"), []byte("prefix = \"PC\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(root, ".cumin-trace"), nil, 0o644); err != nil {
 		t.Fatal(err)
 	}

@@ -1,2 +1,8 @@
 # The binary that `go build -o cumin-trace ./cmd/cumin-trace` writes.
 /cumin-trace
+
+# The build output of the site, from before cumin-trace site wrote the site
+# template to .cumin-trace/site/. Old clones may still hold it.
+/site/node_modules/
+/site/dist/
+/site/.astro/

@@ -31,6 +31,7 @@ cumin-trace init <prefix> [<area>]
 
 ```text
 written .cumin-trace.toml
+written docs/ja/index.md
 written docs/ja/requirements/index.md
 ...
 written docs/ja/requirements/backlog.md
@@ -47,6 +48,7 @@ written .github/workflows/cumin-trace-site.yml
 
 ```text
 written .cumin-trace.toml
+written docs/ja/index.md
 written docs/ja/requirements/index.md
 ...
 written docs/ja/requirements/backlog.md

@@ -7,7 +7,7 @@ description: Write the requirement documents and the design documents of this re
 
 This skill helps you write the documents of this repository with a Maintainer. The documents are the source of truth of the product. cumin-trace reads them and checks their format.
 
-The requirement documents are in the directory `requirements_dir` of `.cumin-trace.toml`. The default is `docs/ja/requirements`. The source code structure is `docs/ja/architecture/overview.md`. A design document is one directory for one feature under `docs/ja/designs/`. The top page `docs/ja/index.md` links to all of them; read it first.
+The requirement documents are in the directory `requirements_dir` of `.cumin-trace.toml`. The default is `docs/ja/requirements`. The source code structure is `docs/ja/architecture/overview.md`. A design document is one directory for one feature under `docs/ja/designs/`. The top page `docs/ja/index.md` links to the pages that were added to it; read it first.
 
 ## Before you write
 
@@ -38,7 +38,7 @@ The templates are in the directory `templates/` next to this file.
 - For a new area, follow these steps:
   1. Decide the area with the Maintainer.
   2. Add the area to `areas` in `.cumin-trace.toml`.
-  3. Add a row for the new area to the table of areas on the index, `<requirements_dir>/index.md`, and a link to the new page to the top page, `docs/ja/index.md`.
+  3. Add a row for the new area to the table of areas on the index, `<requirements_dir>/index.md`, and a link to the new page to the top page, `docs/ja/index.md`. The link is relative to `docs/ja/`, for example `requirements/task/index.md` for the default `requirements_dir`.
   4. Write the page to `<requirements_dir>/<area in lower case>/index.md`. For the area `TASK`, the page is `task/index.md`.
   5. Replace the area of the template with the new area in every ID. Rewrite the heading as the comment of the template says.
   6. Draw the diagram of the area as `overview.puml` in the same directory. Render it to `overview.svg` in that directory.

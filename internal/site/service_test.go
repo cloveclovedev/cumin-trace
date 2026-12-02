@@ -23,6 +23,14 @@ func run(t *testing.T, root string) string {
 	return stdout.String()
 }
 
+// repository returns a new directory with the settings file at its top.
+func repository(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	put(t, root, ".cumin-trace.toml", "prefix = \"PC\"\n")
+	return root
+}
+
 func put(t *testing.T, root, name, text string) {
 	t.Helper()
 	file := filepath.Join(root, filepath.FromSlash(name))
@@ -51,7 +59,7 @@ func missing(root, name string) bool {
 // CTR-SITE-001: the command writes every file of the embedded site template,
 // byte for byte, with a leading "." on the names that go:embed cannot hold.
 func TestWritesTheSiteTemplateWithTheEmbeddedBytes(t *testing.T) {
-	root := t.TempDir()
+	root := repository(t)
 
 	if got, want := run(t, root), "written .cumin-trace/site\n"; got != want {
 		t.Errorf("got output %q, want %q", got, want)
@@ -85,7 +93,7 @@ func TestWritesTheSiteTemplateWithTheEmbeddedBytes(t *testing.T) {
 // CTR-SITE-001: git sees no file that the command writes, also with no
 // .gitignore at the top of the repository.
 func TestGitSeesNoFileOfTheSiteTemplate(t *testing.T) {
-	root := t.TempDir()
+	root := repository(t)
 	if out, err := exec.Command("git", "-C", root, "init", "-q").CombinedOutput(); err != nil {
 		t.Fatalf("git init: %v\n%s", err, out)
 	}
@@ -96,8 +104,8 @@ func TestGitSeesNoFileOfTheSiteTemplate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(out) > 0 {
-		t.Errorf("git sees:\n%s", out)
+	if string(out) != "?? .cumin-trace.toml\n" {
+		t.Errorf("git sees:\n%s\nwant only the settings file of the test", out)
 	}
 }
 
@@ -105,7 +113,7 @@ func TestGitSeesNoFileOfTheSiteTemplate(t *testing.T) {
 // removes a file of an older template, the output and the cache of a build,
 // and an edit by hand. The dependencies and the trace result stay.
 func TestASecondRunLeavesOnlyTheTemplateOfThisBinary(t *testing.T) {
-	root := t.TempDir()
+	root := repository(t)
 	run(t, root)
 	put(t, root, Dir+"/src/old.mjs", "old")
 	put(t, root, Dir+"/dist/index.html", "old")
@@ -135,7 +143,7 @@ func TestASecondRunLeavesOnlyTheTemplateOfThisBinary(t *testing.T) {
 
 // CTR-SITE-017: the command leaves every file outside .cumin-trace/ as it is.
 func TestLeavesTheFilesOfTheProductAsTheyAre(t *testing.T) {
-	root := t.TempDir()
+	root := repository(t)
 	files := map[string]string{
 		"site/custom.css":   "a{}",
 		"site/config.mjs":   "export default {};",
@@ -167,7 +175,7 @@ func TestLeavesTheFilesOfTheProductAsTheyAre(t *testing.T) {
 // CTR-SITE-001: the command removes nothing from a directory that
 // cumin-trace did not write, and says so.
 func TestRefusesADirectoryThatCuminTraceDidNotWrite(t *testing.T) {
-	root := t.TempDir()
+	root := repository(t)
 	put(t, root, Dir+"/mine.txt", "mine")
 
 	err := Run(root, io.Discard)
@@ -190,7 +198,7 @@ func TestRefusesALinkInPlaceOfItsDirectories(t *testing.T) {
 		t.Skip("a link needs a privilege on Windows")
 	}
 	for _, link := range []string{StateDir, Dir} {
-		root := t.TempDir()
+		root := repository(t)
 		put(t, root, "docs/page.md", "page")
 		put(t, root, "docs/site/page.md", "page")
 		put(t, root, "docs/"+Marker, "")
@@ -216,7 +224,7 @@ func TestRefusesALinkInPlaceOfItsDirectories(t *testing.T) {
 
 // CTR-SITE-001: a run that stopped in the middle does not block the next one.
 func TestWritesTheTemplateAfterARunThatStopped(t *testing.T) {
-	root := t.TempDir()
+	root := repository(t)
 	run(t, root)
 	if err := os.Remove(filepath.Join(root, filepath.FromSlash(Dir), "package.json")); err != nil {
 		t.Fatal(err)
@@ -226,5 +234,21 @@ func TestWritesTheTemplateAfterARunThatStopped(t *testing.T) {
 
 	if missing(root, Dir+"/package.json") {
 		t.Error("package.json is missing")
+	}
+}
+
+// CTR-SITE-001: a directory without the settings file is not the top of a
+// repository. The command refuses it and writes nothing, so that a run in a
+// subdirectory does not leave a site that reads the wrong place.
+func TestRefusesADirectoryWithoutTheSettings(t *testing.T) {
+	root := t.TempDir()
+
+	err := Run(root, io.Discard)
+
+	if err == nil || err.Error() != "no .cumin-trace.toml here; run the command at the top of the repository" {
+		t.Errorf("got error %v, want the missing settings", err)
+	}
+	if !missing(root, StateDir) {
+		t.Errorf("the command wrote %s", StateDir)
 	}
 }

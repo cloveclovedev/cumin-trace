@@ -60,7 +60,7 @@ The files pass `cumin-trace check` at once. The design is in [docs/ja/designs/te
 
 The site shows every Markdown document under `docs/ja/` as one page. A document with no title in its frontmatter takes its first heading as its title. The site reads the documents where they are and changes no file under `docs/ja/`. It needs Node.js 22.22.0 or later, and no token.
 
-`cumin-trace site` writes the site template of the binary to `.cumin-trace/site/`. Git ignores `.cumin-trace/`. Run the command again after each update of cumin-trace: it removes what it wrote before and keeps `node_modules/` and `.cumin-trace/trace.json`. It changes nothing else in the repository. It stops, and removes nothing, when `.cumin-trace/site/` holds files that cumin-trace did not write.
+`cumin-trace site` writes the site template of the binary to `.cumin-trace/site/`. Git ignores `.cumin-trace/`. Run the command again after each update of cumin-trace: it removes what it wrote before and keeps `node_modules/` and `.cumin-trace/trace.json`. It changes nothing else in the repository. Run it at the top of the repository: it stops when `.cumin-trace.toml` is not there. It stops, and removes nothing, when `.cumin-trace/site/` holds files that cumin-trace did not write.
 
 A product changes its site with two optional files, which the site reads where they are:
 
@@ -69,7 +69,7 @@ A product changes its site with two optional files, which the site reads where t
 | `site/custom.css` | CSS, after the style sheet of the template |
 | `site/config.mjs` | Settings of Starlight, as the default export. A setting that the template sets (`title`, `locales`, `defaultLocale`, `sidebar`, `customCss`) stops the build |
 
-Other changes, such as component overrides, are not supported. The preview shows a change of `config.mjs` after a restart.
+Other changes, such as component overrides (`components`) or plugins (`plugins`), are not supported. The build does not stop at them, so a pull request that raises the version of cumin-trace is where a break shows. A relative path in `config.mjs`, such as `logo.src`, is taken from `.cumin-trace/site/`: write `../../site/logo.svg` for `site/logo.svg`. The preview shows a change of `config.mjs` after a restart.
 
 The first page of the sidebar is the dashboard (`<base>dashboard/`). It reads `.cumin-trace/trace.json`, the output of `cumin-trace trace`, at build time. It shows the time of the read in Japan time (`Asia/Tokyo`, for example `2026-10-17 18:10:55`), and the progress of the requirements: a map with one tile for each requirement, colored by its progress, and a list with one line for each requirement, with its requirement issues, milestones, and one small link for each implementation issue. Without a valid `.cumin-trace/trace.json`, the dashboard shows only that GitHub could not be read, and the other pages stay as they are. `dev-trace` writes `.cumin-trace/trace.json` only when the trace succeeds; pass the token as `GITHUB_TOKEN=$(gh auth token) npm --prefix .cumin-trace/site run dev-trace`. Git ignores `.cumin-trace/trace.json`.
 

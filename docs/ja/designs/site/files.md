@@ -12,7 +12,7 @@
 | 2 | `.cumin-trace/site/package-lock.json` | 1 の依存とその依存の、固定したバージョン。`npm ci` が使う | `CTR-SITE-001`、`CTR-SITE-005` |
 | 3 | `.cumin-trace/site/.node-version` | `24` の1行 | `CTR-SITE-001` |
 | 4 | `.cumin-trace/site/src/product.mjs` | プロダクトの `site/custom.css` と `site/config.mjs` を読む (下の「プロダクトごとの変更」) | `CTR-SITE-017` |
-| 5 | `.cumin-trace/site/astro.config.mjs` | 設定を読み、`base`、`satteri()` とその `hastPlugins`、Starlight の `title`、`locales`、`sidebar`、`customCss`、`head` (図を開くスクリプト)、`markdown.processedDirs` を決める。サイドバーの最初の項目は、ダッシュボードへのリンクである | `CTR-SITE-001`、`CTR-SITE-008`、`CTR-SITE-011`、`CTR-SITE-012`、`CTR-SITE-013`、`CTR-DASH-005` |
+| 5 | `.cumin-trace/site/astro.config.mjs` | 設定を読み、`base`、`satteri()` とその `hastPlugins`、Starlight の `title`、`locales`、`sidebar`、`customCss`、`head` (図を開くスクリプト) を決める。サイドバーの最初の項目は、ダッシュボードへのリンクである | `CTR-SITE-001`、`CTR-SITE-008`、`CTR-SITE-011`、`CTR-SITE-012`、`CTR-SITE-013`、`CTR-DASH-005` |
 | 6 | `.cumin-trace/site/src/settings.mjs` | `.cumin-trace.toml` を読み、既定値を補う。サイトの名前を決める (`siteName()`) | `CTR-SITE-002`、`CTR-SITE-013` |
 | 7 | `.cumin-trace/site/src/content.config.mjs` | `docs` のコレクションと、`title` を補うローダー | `CTR-SITE-002`、`CTR-SITE-009` |
 | 8 | `.cumin-trace/site/src/requirements.mjs` | アンカー、枠、検証の枠、参照のリンク、文書のリンク、`.puml` の折りたたみ、図を開くスクリプトの文、文書の最初の見出しとタイトル、サイドバーの項目 (`sidebar()`) | `CTR-SITE-003`、`CTR-SITE-006`、`CTR-SITE-007`、`CTR-SITE-010`、`CTR-SITE-011`、`CTR-SITE-015`、`CTR-SITE-016` |
@@ -36,11 +36,12 @@
 
 `cumin-trace site` は、次の順に動く。書くのは `.cumin-trace/` の下だけで、`site/` と文書は変えない (`CTR-SITE-017`)。ネットワークも token も使わない。
 
-1. `.cumin-trace` と `.cumin-trace/site` が、ないか、ディレクトリであることを確かめる。リンクやファイルなら、エラーで終わる。
-2. `.cumin-trace/site/` が空でなく、印のファイル `.generated-by-cumin-trace` がなければ、何も消さずにエラーで終わる。
-3. 印のファイルと、`*` の1行の `.cumin-trace/.gitignore` を書く。印を先に書くので、途中で止まっても、次の実行で書き直せる。
-4. `.cumin-trace/site/` の中を、印のファイルと `node_modules/` を残して消す。`node_modules/.astro/` (Astro のキャッシュ) は消す。
-5. 上の表のファイルを書き、`written .cumin-trace/site` の1行を標準出力に出す。
+1. 現在のディレクトリに `.cumin-trace.toml` があることを確かめる。なければ、`no .cumin-trace.toml here; run the command at the top of the repository` で終わる。テンプレートは `.cumin-trace/site/` の2つ上から設定と文書を読むので、リポジトリの最上位でないところに書くと、違う場所を読むサイトになる。
+2. `.cumin-trace` と `.cumin-trace/site` が、ないか、ディレクトリであることを確かめる。リンクやファイルなら、エラーで終わる。
+3. `.cumin-trace/site/` が空でなく、印のファイル `.generated-by-cumin-trace` がなければ、何も消さずにエラーで終わる。
+4. 印のファイルと、`*` の1行の `.cumin-trace/.gitignore` を書く。印を先に書くので、途中で止まっても、次の実行で書き直せる。
+5. `.cumin-trace/site/` の中を、印のファイルと `node_modules/` を残して消す。`node_modules/.astro/` (Astro のキャッシュ) は消す。
+6. 上の表のファイルを書き、`written .cumin-trace/site` の1行を標準出力に出す。
 
 すべてのパスは、リポジトリを `os.OpenRoot` で開いて扱うので、リンクでリポジトリの外に出ない。終了コードは、書けたら 0、書けなければ標準エラー出力に理由を出して 2 である。`package-lock.json` が変わったときの `npm ci` は、利用者が動かす。
 
@@ -62,6 +63,9 @@
 | 既定の export がオブジェクトでない | `site/config.mjs: the default export is no object` |
 | `title`、`locales`、`defaultLocale`、`sidebar`、`customCss` がある | `site/config.mjs: cumin-trace sets <名前>; remove it` |
 | `head` が配列でない | `site/config.mjs: head is no array` |
+
+- `components` (コンポーネントの差し替え) と `plugins` は止めない。どちらも対応しない変更で、要件の見た目やサイドバーを変えうる。cumin-trace のバージョンを上げる Pull Request の、サイトの検査で気づく。
+- `config.mjs` の相対パス (`logo.src` など) は、Astro のプロジェクトの最上位である `.cumin-trace/site/` から決まる。`site/logo.svg` は `../../site/logo.svg` と書く。
 
 ## 設定
 

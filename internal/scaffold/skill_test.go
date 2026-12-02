@@ -117,13 +117,13 @@ func TestTheDesignTemplatesHaveTheirPlaces(t *testing.T) {
 	root := t.TempDir()
 	runInit(t, root, "PC", "TASK")
 
-	entry := readFile(t, root, SkillDir+"/templates/design-index.md")
-	if got := strings.Join(headings(entry), ","); got != "要件,全体像,決めたこと,未決事項" {
+	main := readFile(t, root, SkillDir+"/templates/design-index.md")
+	if got := strings.Join(headings(main), ","); got != "要件,全体像,決めたこと,未決事項" {
 		t.Errorf("got level 2 headings %q of the main page, want 要件, 全体像, 決めたこと, 未決事項", got)
 	}
 	for _, place := range []string{"(../../architecture/overview.md)", "- 理由: ", "- 採らなかった案: ", "- 細部: ", "この節ごと消す"} {
-		if !strings.Contains(entry, place) {
-			t.Errorf("the main page has no %q:\n%s", place, entry)
+		if !strings.Contains(main, place) {
+			t.Errorf("the main page has no %q:\n%s", place, main)
 		}
 	}
 
