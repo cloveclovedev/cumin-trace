@@ -39,10 +39,11 @@ cumin-trace init <prefix> [<area>]
 | `tools/plantuml/Dockerfile` | The PlantUML image of the script, with a Japanese font |
 | `.github/workflows/cumin-trace-check.yml` | The workflow `cumin-trace check`. It runs the format check on every pull request with the release binary of the same version as `init` |
 | `.github/workflows/cumin-trace-site.yml` | The example workflow `cumin-trace site`. On a push to `main` and once a day, it writes the site template with `cumin-trace site` and the progress with `cumin-trace trace > .cumin-trace/trace.json`, both with the same release binary, then builds the site. A failed trace stops the job before the build. It has read permissions only and publishes nothing: add your own last step that publishes `.cumin-trace/site/dist/`. The publish step also needs its own write permissions |
+| `.github/workflows/cumin-trace-site-check.yml` | The workflow `cumin-trace site check`. On every pull request, it writes the site template, builds the site, and checks the pages, for example for broken links. A pull request that raises the version of cumin-trace shows here whether `site/custom.css` and `site/config.mjs` still fit |
 
 Without an area, `init` writes `.cumin-trace.toml` with `areas = []`, and every page except the area page and its diagram. The skill still holds all ten templates. Its area template holds `<AREA>` in place of the area.
 
-`init` prints one line for each file: `written <path>`, or `skipped <path>: already exists`. A binary without a release version (`v<number>.<number>.<number>`) writes no workflow. Such a binary has a pseudo-version, a `+dirty` build, or `(devel)`. For each of the two workflows, it prints `skipped <path>: this cumin-trace has no version; use a release binary`. It never changes a file that exists. The exit code is 0 when every file is written or skipped. The exit code is 2 when an argument is wrong or a file cannot be written.
+`init` prints one line for each file: `written <path>`, or `skipped <path>: already exists`. A binary without a release version (`v<number>.<number>.<number>`) writes no workflow. Such a binary has a pseudo-version, a `+dirty` build, or `(devel)`. For each of the three workflows, it prints `skipped <path>: this cumin-trace has no version; use a release binary`. It never changes a file that exists. The exit code is 0 when every file is written or skipped. The exit code is 2 when an argument is wrong or a file cannot be written.
 
 `scripts/render-diagrams.sh` has three uses. It needs Docker.
 
@@ -52,7 +53,7 @@ Without an area, `init` writes `.cumin-trace.toml` with `areas = []`, and every 
 | `scripts/render-diagrams.sh <in.puml> <out.svg>` | Renders one diagram to the given SVG |
 | `scripts/render-diagrams.sh --check <base>` | Renders the diagrams that differ from `<base>`, and compares them with the SVGs. It changes no file |
 
-The workflow downloads `cumin-trace-linux-amd64` and `checksums.txt` of that release with `gh`, checks the checksum, and runs `cumin-trace check`. It needs no Go. To use a newer version, edit the `VERSION` line, or remove the workflow and run `init` of the newer version.
+The workflows install the binary with the action of this repository: `uses: cloveclovedev/cumin-trace@vX.Y.Z`. The action downloads the binary for the runner and `checksums.txt` of that release, checks the checksum, and puts `cumin-trace` on the `PATH`. It needs no Go and no token. To use a newer version, change the `uses:` line in each workflow. The site check then builds the site with the new site template on that pull request. You may pin the action to a commit SHA (`uses: cloveclovedev/cumin-trace@<sha> # vX.Y.Z`): the action names its version in `action.yml`, so the SHA of a published release tag installs the same binary as the tag.
 
 The files pass `cumin-trace check` at once. The design is in [docs/ja/designs/templates/index.md](docs/ja/designs/templates/index.md).
 

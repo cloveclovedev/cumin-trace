@@ -20,5 +20,6 @@ cumin-trace のコードの地図である。機能ごとの設計文書は、�
 | `internal/scaffold` | `cumin-trace init`。テンプレート、skill、スクリプト、workflow をリポジトリに書く | [テンプレートの生成](../designs/templates/index.md) |
 | `internal/site` | `cumin-trace site`。サイトのテンプレートを `.cumin-trace/site/` に書き出す | [サイト](../designs/site/index.md) |
 | `templates` | リポジトリに書く文を埋め込む。リポジトリの最上位のディレクトリ | [テンプレートの生成](../designs/templates/index.md) |
+| `action.yml` | バイナリを入れる GitHub Action。リポジトリの最上位のファイルで、`init` が書く workflow が `uses:` で使う。Go のパッケージではない | [テンプレートの生成](../designs/templates/index.md) の「リリースと workflow」 |
 | `templates/site` | サイトのテンプレートを埋め込む。`cumin-trace site` が書き出す | [サイト](../designs/site/index.md)、[ダッシュボード](../designs/dashboard/index.md) |
 | `.cumin-trace/site` (プロダクトのリポジトリ) | Astro + Starlight のサイト。文書と図だけから文書のページを作る。ダッシュボードのページは `.cumin-trace/trace.json` (`cumin-trace trace` の出力) を読む。Go のパッケージではない | [サイト](../designs/site/index.md)、[ダッシュボード](../designs/dashboard/index.md) |

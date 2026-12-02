@@ -32,26 +32,16 @@ jobs:
           persist-credentials: false
           # The trace reads the git history of the documents. Fetch all of it.
           fetch-depth: 0
-      - name: Download cumin-trace
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: {{version}}
-        run: |
-          dir="$RUNNER_TEMP/cumin-trace"
-          gh release download "$VERSION" --repo cloveclovedev/cumin-trace --dir "$dir" \
-            --pattern cumin-trace-linux-amd64 --pattern checksums.txt
-          cd "$dir"
-          grep ' cumin-trace-linux-amd64$' checksums.txt | sha256sum --check -
-          chmod +x cumin-trace-linux-amd64
+      # Installs the binary of the version of the action and puts it on the PATH.
+      - uses: cloveclovedev/cumin-trace@{{version}}
       - name: cumin-trace site
-        run: '"$RUNNER_TEMP/cumin-trace/cumin-trace-linux-amd64" site'
+        run: cumin-trace site
       # A failed trace fails the job, and the later steps do not run. The
       # site is not built, and the published site stays as it was.
       - name: cumin-trace trace
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: '"$RUNNER_TEMP/cumin-trace/cumin-trace-linux-amd64" trace > .cumin-trace/trace.json'
+        run: cumin-trace trace > .cumin-trace/trace.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .cumin-trace/site/.node-version

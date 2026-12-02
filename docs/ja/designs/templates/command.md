@@ -23,7 +23,7 @@ cumin-trace init <prefix> [<area>]
 |---|---|
 | ファイルを書いた | `written <path>` |
 | ファイルがすでにある | `skipped <path>: already exists` |
-| バージョンのないバイナリで、workflow がまだない | `skipped <path>: this cumin-trace has no version; use a release binary`。`cumin-trace-check.yml` と `cumin-trace-site.yml` のそれぞれに1行 |
+| バージョンのないバイナリで、workflow がまだない | `skipped <path>: this cumin-trace has no version; use a release binary`。`cumin-trace-check.yml`、`cumin-trace-site.yml`、`cumin-trace-site-check.yml` のそれぞれに1行 |
 
 ファイルがあるかを先に確かめ、なければバージョンを確かめる。バージョンのないバイナリでも、workflow がすでにあれば `already exists` の行になる。
 
@@ -41,6 +41,7 @@ written docs/ja/architecture/overview.md
 ...
 written .github/workflows/cumin-trace-check.yml
 written .github/workflows/cumin-trace-site.yml
+written .github/workflows/cumin-trace-site-check.yml
 ```
 
 例 (`cumin-trace init PC`、空のリポジトリ)。カテゴリのページと図の例の行がない:
@@ -54,6 +55,7 @@ written docs/ja/architecture/overview.md
 ...
 written .github/workflows/cumin-trace-check.yml
 written .github/workflows/cumin-trace-site.yml
+written .github/workflows/cumin-trace-site-check.yml
 ```
 
 ## 終了コード
@@ -104,4 +106,4 @@ v0.1.0
 - `os.OpenFile` の権限は umask を引く前の値で、`File.Chmod` は権限をその値にする: `go doc os.OpenFile`、`go doc os.File.Chmod` (Go 1.27.2)。
 - `-X importpath.name=value` は、初期値のない、または定数で初期化した文字列の変数に値を入れる: `go doc cmd/link` (Go 1.27.2)。
 - Go 1.24 から、`go build` は VCS のタグとコミットから、本体のモジュールのバージョンをバイナリに記録する。変更があれば `+dirty` を足す: <https://go.dev/doc/go1.24>。
-- `go install github.com/cloveclovedev/cumin-trace/cmd/cumin-trace@v0.0.1` で入れたバイナリは、`go version -m` でモジュールのバージョンが `v0.0.1` になり、そのバイナリの `init` は `VERSION: v0.0.1` を書いた (Go 1.27.2、2026-10-16)。
+- `go install github.com/cloveclovedev/cumin-trace/cmd/cumin-trace@v0.0.1` で入れたバイナリは、`go version -m` でモジュールのバージョンが `v0.0.1` になり、そのバイナリの `init` は、workflow にバージョン `v0.0.1` を書いた (Go 1.27.2、2026-10-16。当時の workflow は `VERSION:` の行に書いた。今は `uses:` の行の参照に書く)。

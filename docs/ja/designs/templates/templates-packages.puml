@@ -21,8 +21,10 @@ package "product repository" {
   file ".cumin-trace.toml\ndocs/ja/requirements/...\ndocs/ja/architecture/overview.md" as docs
   file ".claude/skills/cumin-trace-docs/..." as skill
   file "scripts/render-diagrams.sh\ntools/plantuml/Dockerfile" as script
-  file ".github/workflows/cumin-trace-check.yml\n.github/workflows/cumin-trace-site.yml" as workflow
+  file ".github/workflows/cumin-trace-check.yml\n.github/workflows/cumin-trace-site.yml\n.github/workflows/cumin-trace-site-check.yml" as workflow
 }
+
+file "action.yml\n(root of this repository)" as action
 
 main --> service
 service --> rules
@@ -32,10 +34,12 @@ store --> docs : writes
 store --> skill : writes
 store --> script : writes
 store --> workflow : writes
+workflow ..> action : uses
 
 legend right
   yellow = designed in this document
   arrow = imports, or writes a file
+  dotted arrow = uses the action
   no embedded path holds .claude, CLAUDE.md, or .github/workflows
 endlegend
 @enduml

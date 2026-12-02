@@ -1,6 +1,6 @@
 # テンプレートの生成の設計
 
-`cumin-trace init` が、プロダクトのリポジトリに何を、どう書くかを決める。書くものは、要件文書とソースコード全体構成のテンプレート、文書を書くための skill、図を描画するスクリプト、Pull Request の check の workflow、サイトを作り直す workflow の例である。
+`cumin-trace init` が、プロダクトのリポジトリに何を、どう書くかを決める。書くものは、要件文書とソースコード全体構成のテンプレート、文書を書くための skill、図を描画するスクリプト、Pull Request の check の workflow、サイトを作り直す workflow の例、Pull Request でサイトを検査する workflow である。workflow がバイナリを入れる Action (`action.yml`) も、ここで扱う。
 
 ## 要件
 
@@ -17,10 +17,13 @@
 - [書式検査](../../requirements/check/index.md)
   - `CTR-CHK-005` Pull Request の check
 - [コマンド](../../requirements/command/index.md)
+  - `CTR-CMD-004` GitHub Actions でのコマンドの入手 ([リリースと workflow](release.md))
   - `CTR-CMD-002` バージョンの表示 ([コマンド](command.md))
   - `CTR-CMD-003` 引数の誤り ([コマンド](command.md))
 - [ダッシュボード](../../requirements/dashboard/index.md)
   - `CTR-DASH-008` 自動での更新 ([リリースと workflow](release.md))
+- [サイト](../../requirements/site/index.md)
+  - `CTR-SITE-018` Pull Request でのサイトの検査 ([リリースと workflow](release.md))
 
 ## 全体像
 
@@ -98,13 +101,15 @@
 - 採らなかった案: Docker を使わずに PlantUML の jar を動かす。Java のバージョンで SVG が変わりうる。
 - 細部: [ファイルと埋め込み](files.md)
 
-### check の workflow は、固定したバージョンのリリースのバイナリを使う
+### workflow は、固定したバージョンの Action でバイナリを入れる
 
-`.github/workflows/cumin-trace-check.yml` は、このリポジトリの GitHub のリリースから、決まったバージョンの Linux (amd64) のバイナリと `checksums.txt` を `gh release download` で取り、チェックサムを確かめてから `check` を実行する。Go は要らない。バージョンは、`init` を実行したバイナリのバージョンである。バージョンを持たないバイナリは、workflow を書かずに `skipped` を出す。サイトの workflow の例 (`cumin-trace-site.yml`) も、同じバイナリで `trace` を実行し、同じ規則で書く。
+`init` が書く3つの workflow (check、サイト、サイトの検査) は、`uses: cloveclovedev/cumin-trace@<バージョン>` の1行でバイナリを入れる (`CTR-CMD-004`)。Action は、このリポジトリのルートの `action.yml` で、ランナーに合うバイナリと `checksums.txt` をリリースから取り、チェックサムを確かめてから `PATH` に置く。Go は要らない。バージョンは、`init` を実行したバイナリのバージョンである。バージョンを持たないバイナリは、workflow を書かずに `skipped` を出す。
 
-- 理由: `gh` は GitHub のランナーに最初から入っていて、`GH_TOKEN` だけで動く。バージョンを固定すると、cumin-trace の新しいリリースで check の結果が黙って変わらない。
+- 理由: バージョンが `uses:` の1行にまとまるので、人も更新の bot も、1行を変えるだけでバージョンを上げられる。上げる Pull Request では、サイトの検査の workflow (`CTR-SITE-018`) が新しいテンプレートでサイトをビルドするので、壊れればマージの前に分かる。バージョンを固定すると、cumin-trace の新しいリリースで結果が黙って変わらない。
+- バージョンは `action.yml` に書く。Action をコミットの SHA で固定すると、参照名からはバージョンが分からないためである。`release.yml` が、`action.yml` と違う tag を止める。
+- 採らなかった案: workflow ごとにダウンロードの step を書く (v0.1.2 までの形)。バージョンが workflow ごとの `VERSION` の行にあり、更新の bot が上げられない。
+- 採らなかった案: Action の参照名 (`github.action_ref`) からバージョンを決める。SHA で固定すると、リリースを指さない。
 - 採らなかった案: workflow で `go install ...@<version>`。実行のたびにソースを取ってビルドする。
-- 採らなかった案: `curl` でリリースの URL から取る。URL の形を自分で組み立てることになり、`gh` で足りる。
 - 採らなかった案: バージョンのないバイナリは `latest` を書く。新しいリリースで結果が変わり、バージョンを固定する意味がなくなる。
 - 細部: [リリースと workflow](release.md)
 
