@@ -53,7 +53,7 @@ Without an area, `init` writes `.cumin-trace.toml` with `areas = []`, and every 
 | `scripts/render-diagrams.sh <in.puml> <out.svg>` | Renders one diagram to the given SVG |
 | `scripts/render-diagrams.sh --check <base>` | Renders the diagrams that differ from `<base>`, and compares them with the SVGs. It changes no file |
 
-The workflows install the binary with the action of this repository: `uses: cloveclovedev/cumin-trace@vX.Y.Z`. The action downloads the binary for the runner and `checksums.txt` of that release, checks the checksum, and puts `cumin-trace` on the `PATH`. It needs no Go and no token. To use a newer version, change the `uses:` line in each workflow. The site check then builds the site with the new site template on that pull request. You may pin the action to a commit SHA (`uses: cloveclovedev/cumin-trace@<sha> # vX.Y.Z`): the action names its version in `action.yml`, so a SHA installs the same binary as its tag.
+The workflows install the binary with the action of this repository: `uses: cloveclovedev/cumin-trace@vX.Y.Z`. The action downloads the binary for the runner and `checksums.txt` of that release, checks the checksum, and puts `cumin-trace` on the `PATH`. It needs no Go and no token. To use a newer version, change the `uses:` line in each workflow. The site check then builds the site with the new site template on that pull request. You may pin the action to a commit SHA (`uses: cloveclovedev/cumin-trace@<sha> # vX.Y.Z`): the action names its version in `action.yml`, so the SHA of a published release tag installs the same binary as the tag.
 
 The files pass `cumin-trace check` at once. The design is in [docs/ja/designs/templates/index.md](docs/ja/designs/templates/index.md).
 

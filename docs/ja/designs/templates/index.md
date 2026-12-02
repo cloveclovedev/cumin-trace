@@ -1,6 +1,6 @@
 # テンプレートの生成の設計
 
-`cumin-trace init` が、プロダクトのリポジトリに何を、どう書くかを決める。書くものは、要件文書とソースコード全体構成のテンプレート、文書を書くための skill、図を描画するスクリプト、Pull Request の check の workflow、サイトを作り直す workflow の例である。
+`cumin-trace init` が、プロダクトのリポジトリに何を、どう書くかを決める。書くものは、要件文書とソースコード全体構成のテンプレート、文書を書くための skill、図を描画するスクリプト、Pull Request の check の workflow、サイトを作り直す workflow の例、Pull Request でサイトを検査する workflow である。workflow がバイナリを入れる Action (`action.yml`) も、ここで扱う。
 
 ## 要件
 
@@ -16,13 +16,14 @@
   - `CTR-TPL-006` 図の描画
 - [書式検査](../../requirements/check/index.md)
   - `CTR-CHK-005` Pull Request の check
-  - `CTR-CMD-004` GitHub Actions でのコマンドの入手 ([リリースと workflow](release.md))
-  - `CTR-SITE-018` Pull Request でのサイトの検査 ([リリースと workflow](release.md))
 - [コマンド](../../requirements/command/index.md)
+  - `CTR-CMD-004` GitHub Actions でのコマンドの入手 ([リリースと workflow](release.md))
   - `CTR-CMD-002` バージョンの表示 ([コマンド](command.md))
   - `CTR-CMD-003` 引数の誤り ([コマンド](command.md))
 - [ダッシュボード](../../requirements/dashboard/index.md)
   - `CTR-DASH-008` 自動での更新 ([リリースと workflow](release.md))
+- [サイト](../../requirements/site/index.md)
+  - `CTR-SITE-018` Pull Request でのサイトの検査 ([リリースと workflow](release.md))
 
 ## 全体像
 

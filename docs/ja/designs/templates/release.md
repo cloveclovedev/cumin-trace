@@ -38,7 +38,7 @@ jobs:
         env:
           VERSION: ${{ github.ref_name }}
         run: |
-          if ! grep -qx "        VERSION: $VERSION" action.yml; then
+          if ! grep -qxF "        VERSION: $VERSION" action.yml; then
             echo "::error file=action.yml::action.yml installs another version than $VERSION. Change it before the tag."
             exit 1
           fi
@@ -89,6 +89,8 @@ jobs:
 3. `release.yml` が、バージョンを確かめ、テストを通し、バイナリを載せる。
 
 1 を忘れると、3 が最初の step で止まり、リリースはできない。`action.yml` を直してから tag を打ち直す。
+
+1 から 3 が終わるまで、`main` の Action と新しい tag の Action は、まだないリリースを取りに行って失敗する (404)。tag や SHA が「同じバイナリを入れる」のは、リリースを公開した tag のコミットだけである。3 が tag のあとで失敗したら、更新の bot がその tag を提案する前に、tag を消す。直してから、同じバージョンで 1 から打ち直す。
 
 ## Action
 
@@ -329,5 +331,5 @@ jobs:
 未確認 (自分の推論):
 
 - GitHub のランナーの上での Action の動き。v0.1.3 のリリースのあとに、プロダクトの workflow で確かめる。
-- ほかのアカウントの非公開リポジトリ (places) からの Action の利用。公式の説明では、公開リポジトリの Action は使える。
+- ほかのアカウントの非公開リポジトリからの Action の利用。公式の説明では、公開リポジトリの Action は使える。
 - 特定の tag のファイルを取る URL (`releases/download/<tag>/<file>`)。公式のページは `releases/latest/download/` の形だけを書いている。手元では v0.1.2 で取れた (上)。

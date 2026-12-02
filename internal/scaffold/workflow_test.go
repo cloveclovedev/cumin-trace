@@ -268,3 +268,27 @@ func TestTheDesignShowsTheTextOfTheActionAndTheRelease(t *testing.T) {
 	designShows(t, "## Action", readRepositoryFile(t, "action.yml"))
 	designShows(t, "## このリポジトリのリリース", readRepositoryFile(t, ".github/workflows/release.yml"))
 }
+
+// CTR-CMD-004: every workflow that init writes installs the binary with the
+// action right after the checkout, before any step runs cumin-trace.
+func TestTheWorkflowsInstallTheBinaryBeforeTheyRunIt(t *testing.T) {
+	for _, source := range []string{"workflows/cumin-trace-check.yml", "workflows/cumin-trace-site.yml", "workflows/cumin-trace-site-check.yml"} {
+		workflow, err := templates.Files.ReadFile(source)
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := string(workflow)
+		checkout := strings.Index(text, "\n      - uses: actions/checkout@")
+		install := strings.Index(text, "\n      - uses: cloveclovedev/cumin-trace@{{version}}\n")
+		if checkout < 0 || install < checkout {
+			t.Errorf("%s: no checkout, or no install after it:\n%s", source, text)
+			continue
+		}
+		if next := checkout + 1 + strings.Index(text[checkout+1:], "\n      - "); next != install {
+			t.Errorf("%s: the step after the checkout is not the install:\n%s", source, text)
+		}
+		if run := strings.Index(text, "run: cumin-trace "); run < 0 || run < install {
+			t.Errorf("%s: a step runs cumin-trace before the install, or none runs it:\n%s", source, text)
+		}
+	}
+}
