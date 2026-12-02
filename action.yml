@@ -1,0 +1,41 @@
+name: cumin-trace
+description: Installs the cumin-trace binary of the version of this action, checks its checksum, and puts it on the PATH.
+author: cloveclovedev
+
+# The version of the binary is written below, not taken from the reference of
+# the action. A workflow may pin the action to a commit SHA, and a SHA names
+# no release. release.yml stops a release whose tag differs from it, so the
+# action of a tag installs the binary of the same tag (CTR-CMD-004).
+runs:
+  using: composite
+  steps:
+    - name: Install cumin-trace
+      shell: bash
+      env:
+        VERSION: v0.1.3
+      run: |
+        case "$RUNNER_OS/$RUNNER_ARCH" in
+          Linux/X64) file=cumin-trace-linux-amd64 ;;
+          Linux/ARM64) file=cumin-trace-linux-arm64 ;;
+          macOS/X64) file=cumin-trace-darwin-amd64 ;;
+          macOS/ARM64) file=cumin-trace-darwin-arm64 ;;
+          *) echo "::error::cumin-trace has no binary for $RUNNER_OS/$RUNNER_ARCH"; exit 1 ;;
+        esac
+        dir="$RUNNER_TEMP/cumin-trace"
+        mkdir -p "$dir/bin"
+        cd "$dir"
+        # The releases of this public repository need no token.
+        url="https://github.com/cloveclovedev/cumin-trace/releases/download/$VERSION"
+        curl --fail --silent --show-error --location --retry 3 --remote-name "$url/$file"
+        curl --fail --silent --show-error --location --retry 3 --remote-name "$url/checksums.txt"
+        # checksums.txt lists four binaries. Only the line of this one is
+        # checked; without the line, grep fails, and so does the step.
+        if command -v sha256sum > /dev/null; then
+          grep " $file\$" checksums.txt | sha256sum --check -
+        else
+          grep " $file\$" checksums.txt | shasum -a 256 --check -
+        fi
+        mv "$file" bin/cumin-trace
+        chmod +x bin/cumin-trace
+        echo "$dir/bin" >> "$GITHUB_PATH"
+        bin/cumin-trace version

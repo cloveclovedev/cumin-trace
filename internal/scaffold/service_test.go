@@ -56,7 +56,8 @@ const skillLines = "written .claude/skills/cumin-trace-docs/SKILL.md\n" +
 	"written scripts/render-diagrams.sh\n" +
 	"written tools/plantuml/Dockerfile\n" +
 	"written .github/workflows/cumin-trace-check.yml\n" +
-	"written .github/workflows/cumin-trace-site.yml\n"
+	"written .github/workflows/cumin-trace-site.yml\n" +
+	"written .github/workflows/cumin-trace-site-check.yml\n"
 
 // checkPasses runs the format check and fails the test on any error.
 func checkPasses(t *testing.T, root string) {

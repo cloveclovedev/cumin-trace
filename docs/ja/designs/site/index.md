@@ -206,6 +206,6 @@ Starlight の `locales` に `root` の1つだけを置き、`lang` を `ja`、`l
 
 ### workflow は、書き出してからビルドする
 
-このリポジトリの `site.yml` と、`init` が書く `cumin-trace-site.yml` は、`cumin-trace site` のあとに、書き出した先で `npm ci` とビルドを動かす。
+このリポジトリの `site.yml` と、`init` が書く `cumin-trace-site.yml` と `cumin-trace-site-check.yml` は、`cumin-trace site` のあとに、書き出した先で `npm ci` とビルドを動かす。`cumin-trace-site-check.yml` は Pull Request で `check-site` を動かし、ビルドとページの検査をする (`CTR-SITE-018`、[リリースと workflow](../templates/release.md))。
 
 - 理由: `node-version-file` とキャッシュの `package-lock.json` も、書き出した先にある。

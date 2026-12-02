@@ -23,7 +23,7 @@ cumin-trace init <prefix> [<area>]
 |---|---|
 | ファイルを書いた | `written <path>` |
 | ファイルがすでにある | `skipped <path>: already exists` |
-| バージョンのないバイナリで、workflow がまだない | `skipped <path>: this cumin-trace has no version; use a release binary`。`cumin-trace-check.yml` と `cumin-trace-site.yml` のそれぞれに1行 |
+| バージョンのないバイナリで、workflow がまだない | `skipped <path>: this cumin-trace has no version; use a release binary`。`cumin-trace-check.yml`、`cumin-trace-site.yml`、`cumin-trace-site-check.yml` のそれぞれに1行 |
 
 ファイルがあるかを先に確かめ、なければバージョンを確かめる。バージョンのないバイナリでも、workflow がすでにあれば `already exists` の行になる。
 
@@ -41,6 +41,7 @@ written docs/ja/architecture/overview.md
 ...
 written .github/workflows/cumin-trace-check.yml
 written .github/workflows/cumin-trace-site.yml
+written .github/workflows/cumin-trace-site-check.yml
 ```
 
 例 (`cumin-trace init PC`、空のリポジトリ)。カテゴリのページと図の例の行がない:
@@ -54,6 +55,7 @@ written docs/ja/architecture/overview.md
 ...
 written .github/workflows/cumin-trace-check.yml
 written .github/workflows/cumin-trace-site.yml
+written .github/workflows/cumin-trace-site-check.yml
 ```
 
 ## 終了コード

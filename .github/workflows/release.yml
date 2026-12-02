@@ -1,7 +1,8 @@
 name: release
 
 # Runs on a version tag, for example v0.1.0. The tag is the version that the
-# binaries print and that cumin-trace init writes into the check workflow.
+# binaries print, that the action installs, and that cumin-trace init writes
+# into the workflows.
 # A pre-release tag (v0.1.0-rc.1) does not match: init treats it as no version.
 on:
   push:
@@ -22,6 +23,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The action installs the version that action.yml names. A tag that
+      # differs would publish an action that installs another release.
+      - name: Check the version of the action
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          if ! grep -qx "        VERSION: $VERSION" action.yml; then
+            echo "::error file=action.yml::action.yml installs another version than $VERSION. Change it before the tag."
+            exit 1
+          fi
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: go.mod

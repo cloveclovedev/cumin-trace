@@ -25,6 +25,7 @@
 | 14 | `tools/plantuml/Dockerfile` | `tools/plantuml/Dockerfile` | なし | `CTR-TPL-006` |
 | 15 | `.github/workflows/cumin-trace-check.yml` | `workflows/cumin-trace-check.yml` | `{{version}}` | `CTR-CHK-005` |
 | 16 | `.github/workflows/cumin-trace-site.yml` | `workflows/cumin-trace-site.yml` | `{{version}}` | `CTR-DASH-008` |
+| 17 | `.github/workflows/cumin-trace-site-check.yml` | `workflows/cumin-trace-site-check.yml` | `{{version}}` | `CTR-SITE-018` |
 
 12 は、次の10個を、この順に書く。
 
@@ -42,7 +43,7 @@
 | `design-detail.md` | 設計文書の細部 | skill だけ |
 
 - 埋め込むパスに、`.claude`、`CLAUDE.md`、`.github/workflows` は現れない。書く先のパスは、`internal/scaffold/domain.go` の表だけが持つ。
-- 15 と 16 は、バージョンを持つバイナリのときだけ書く ([リリースと workflow](release.md))。`internal/scaffold/domain.go` の表では、`NeedsVersion` で示す。
+- 15 から 17 は、バージョンを持つバイナリのときだけ書く ([リリースと workflow](release.md))。`internal/scaffold/domain.go` の表では、`NeedsVersion` で示す。
 
 ## カテゴリの図
 

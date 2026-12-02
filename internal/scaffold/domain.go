@@ -60,12 +60,16 @@ func Files(area string) []File {
 		File{Target: RenderScript, Source: RenderScript, Mode: 0o755},
 		File{Target: "tools/plantuml/Dockerfile", Source: "tools/plantuml/Dockerfile", Mode: 0o644},
 	)
-	// The workflow that runs the format check on pull requests, with the
-	// release binary of this version (CTR-CHK-005).
-	files = append(files, File{Target: CheckWorkflow, Source: "workflows/cumin-trace-check.yml", Mode: 0o644, NeedsVersion: true})
-	// The example workflow that rebuilds the site with the trace, with the
-	// release binary of this version (CTR-DASH-008).
-	files = append(files, File{Target: SiteWorkflow, Source: "workflows/cumin-trace-site.yml", Mode: 0o644, NeedsVersion: true})
+	// The workflows install the binary with the action of this version
+	// (CTR-CMD-004). The first runs the format check on pull requests
+	// (CTR-CHK-005), the second is the example that rebuilds the site with
+	// the trace (CTR-DASH-008), and the third builds and checks the site on
+	// pull requests (CTR-SITE-018).
+	files = append(files,
+		File{Target: CheckWorkflow, Source: "workflows/cumin-trace-check.yml", Mode: 0o644, NeedsVersion: true},
+		File{Target: SiteWorkflow, Source: "workflows/cumin-trace-site.yml", Mode: 0o644, NeedsVersion: true},
+		File{Target: SiteCheckWorkflow, Source: "workflows/cumin-trace-site-check.yml", Mode: 0o644, NeedsVersion: true},
+	)
 	return files
 }
 
@@ -85,6 +89,10 @@ const CheckWorkflow = ".github/workflows/cumin-trace-check.yml"
 // SiteWorkflow is the example workflow that rebuilds the site with the
 // trace (CTR-DASH-008).
 const SiteWorkflow = ".github/workflows/cumin-trace-site.yml"
+
+// SiteCheckWorkflow is the workflow that builds and checks the site on pull
+// requests (CTR-SITE-018).
+const SiteCheckWorkflow = ".github/workflows/cumin-trace-site-check.yml"
 
 // skillTemplates names the templates of the skill, one for each kind of
 // document, in the order that init writes them. The eight kinds of
