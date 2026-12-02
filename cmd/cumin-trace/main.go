@@ -14,10 +14,11 @@ import (
 	"github.com/cloveclovedev/cumin-trace/internal/check"
 	"github.com/cloveclovedev/cumin-trace/internal/export"
 	"github.com/cloveclovedev/cumin-trace/internal/scaffold"
+	"github.com/cloveclovedev/cumin-trace/internal/site"
 	"github.com/cloveclovedev/cumin-trace/internal/trace"
 )
 
-const usage = "cumin-trace: usage: cumin-trace check | cumin-trace export | cumin-trace init <prefix> [<area>] | cumin-trace trace | cumin-trace version"
+const usage = "cumin-trace: usage: cumin-trace check | cumin-trace export | cumin-trace init <prefix> [<area>] | cumin-trace site | cumin-trace trace | cumin-trace version"
 
 // version is the version of the binary. A release build sets it with
 // -ldflags "-X main.version=<tag>".
@@ -55,6 +56,8 @@ func run(args []string, root string, stdout, stderr io.Writer) int {
 		return runExport(root, stdout, stderr)
 	case len(args) > 0 && args[0] == "init":
 		return runInit(args[1:], root, stdout, stderr)
+	case len(args) == 1 && args[0] == "site":
+		return runSite(root, stdout, stderr)
 	case len(args) == 1 && args[0] == "trace":
 		return runTrace(root, traceEnv(root), stdout, stderr)
 	case len(args) == 1 && args[0] == "version":
@@ -119,6 +122,16 @@ func runInit(args []string, root string, stdout, stderr io.Writer) int {
 		}
 	}
 	if err := scaffold.Run(root, prefix, area, binaryVersion(), stdout); err != nil {
+		fmt.Fprintf(stderr, "cumin-trace: %v\n", err)
+		return 2
+	}
+	return 0
+}
+
+// runSite writes the site template and returns the exit code (CTR-SITE-001):
+// 0 when the template is written, and 2 when it cannot be written.
+func runSite(root string, stdout, stderr io.Writer) int {
+	if err := site.Run(root, stdout); err != nil {
 		fmt.Fprintf(stderr, "cumin-trace: %v\n", err)
 		return 2
 	}

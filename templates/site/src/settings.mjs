@@ -1,5 +1,5 @@
-// Reads .cumin-trace.toml at the top of the repository, the parent of site/
-// or the given directory, and fills in the defaults (CTR-SITE-002). The
+// Reads .cumin-trace.toml at the top of the repository, two levels above
+// .cumin-trace/site/, or in the given directory, and fills in the defaults (CTR-SITE-002). The
 // format check of cumin-trace checks the values; the site does not. It also decides the name of the site
 // (CTR-SITE-013).
 import { execFileSync } from "node:child_process";
@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "smol-toml";
 
-export const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 
 export function readSettings(top = root) {
   const file = join(top, ".cumin-trace.toml");

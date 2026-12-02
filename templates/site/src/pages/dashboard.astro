@@ -1,6 +1,6 @@
 ---
 // The dashboard page (docs/ja/designs/dashboard/page.md). It reads
-// site/trace.json at build time, and shows the time of the read and the
+// .cumin-trace/trace.json at build time, and shows the time of the read and the
 // progress of the requirements (CTR-DASH-001, CTR-DASH-006) as static HTML
 // (CTR-DASH-007): a map of tiles, then one line for each discrepancy
 // (CTR-DASH-009), then one line for each requirement. Each requirement links
@@ -12,10 +12,10 @@ import { readSettings } from "../settings.mjs";
 import { idTable } from "../requirements.mjs";
 import { areaTitle, discrepancies, issueURL, japanTime, readTrace, requirementURL, tree } from "../dashboard.mjs";
 
-// The build bundles this page under site/dist, so the root of settings.mjs
-// is wrong here. Astro builds in site/, its project root, so the top of the
-// repository is its parent.
-const top = join(process.cwd(), "..");
+// The build bundles this page under dist/, so the root of settings.mjs
+// is wrong here. Astro builds in .cumin-trace/site/, its project root, so the
+// top of the repository is two levels above.
+const top = join(process.cwd(), "..", "..");
 const settings = readSettings(top);
 const table = idTable(settings, top);
 let trace = readTrace(top);

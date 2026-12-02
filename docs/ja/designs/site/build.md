@@ -1,10 +1,10 @@
 # ビルド
 
-[サイトの設計](index.md) の細部。Starlight のビルドが、文書と図から1つの文書のページを作るまでを決める。文書のページの入力は `docs_dir` の下の文書と図、`.cumin-trace.toml`、`site/` のテンプレートだけである (`CTR-SITE-009`)。文書のページは、cumin-trace のコマンド、出力 (`CTR-EXP-001`)、対応づけの結果 (`CTR-TRC-008`) を読まない。対応づけの結果を読むのは、ダッシュボードのページだけである ([ダッシュボードの設計](../dashboard/index.md))。
+[サイトの設計](index.md) の細部。Starlight のビルドが、文書と図から1つの文書のページを作るまでを決める。文書のページの入力は `docs_dir` の下の文書と図、`.cumin-trace.toml`、`.cumin-trace/site/` のテンプレート、プロダクトごとの変更 (`site/custom.css`、`site/config.mjs`) だけである (`CTR-SITE-009`)。書き出したあとのビルドで、文書のページは、cumin-trace のコマンド、出力 (`CTR-EXP-001`)、対応づけの結果 (`CTR-TRC-008`) を読まない。対応づけの結果を読むのは、ダッシュボードのページだけである ([ダッシュボードの設計](../dashboard/index.md))。
 
 ## 文書を読むローダー
 
-`site/src/content.config.mjs`:
+`.cumin-trace/site/src/content.config.mjs`:
 
 - `docs` のコレクションの `loader` は、`glob({ base: <リポジトリの最上位>/<docs_dir>/ の file URL, pattern: "**/*.md" })` を包むローダーで、`schema` は `docsSchema()` である。`base` は、Astro の文書 ([Content Loader API reference](https://docs.astro.build/en/reference/content-loader-reference/) の `glob()` の `base`) のとおり、相対パスか URL で渡す。`pathToFileURL()` の URL は、パスの `#` と `?` もパスとして保つ。最後の `/` は、ディレクトリとして解決させるためである。
 - 包むローダーは、`glob()` の `load()` に、`parseData` だけを差し替えた文脈を渡す。差し替えた `parseData` は、`data.title` がなければ、`filePath` の文書の最初の見出しの文字を `title` にしてから、元の `parseData` を呼ぶ (`CTR-SITE-002`)。
@@ -17,7 +17,7 @@
 
 ## 要件の見出しとアンカー
 
-`site/src/requirements.mjs` は、`docs_dir` の下のすべての文書に動く。要件の見出しの決まりは、書式検査と同じである ([文書の読み方](../check/reading.md))。
+`.cumin-trace/site/src/requirements.mjs` は、`docs_dir` の下のすべての文書に動く。要件の見出しの決まりは、書式検査と同じである ([文書の読み方](../check/reading.md))。
 
 - `requirements_dir` の下の文書で、文書の最上位にある見出しのうち、最初の子がコードスパンで、その中身が `<接頭辞>-` で始まるものを、要件の見出しとする。中身は、CommonMark のとおり両端の空白を1つずつ除いたものである (hast の `code` の要素の文字)。
 - 要件の見出しの中身が正しい形式の ID のときだけ、見出しの `id` を ID そのもの (`CTR-SITE-003`) にする。形式の正しくない要件の見出し (``### `CTR-FMT-01` foo``) は、アンカーを持たないが、要件の見出しとして枠を作り、中の参照をリンクにしない。プラグインが付けた `id` は、Astro が自動で付ける `id` より優先される。
@@ -125,15 +125,15 @@
 
 ## 確かめ方
 
-`check-site` は、このリポジトリの文書のほかに、`testdata/site-cases/` の文書でも確かめる。`testdata/site-cases/check.sh` は、`site/` を一時ディレクトリに写し、その文書で `check-site` を動かす。`npm --prefix site ci` のあとに動かす。
+`check-site` は、このリポジトリの文書のほかに、`testdata/site-cases/` の文書でも確かめる。`testdata/site-cases/check.sh` は、一時ディレクトリでテンプレートを書き出し、その文書で `check-site` を動かす。`go run ./cmd/cumin-trace site` と `npm --prefix .cumin-trace/site ci` のあとに動かす。最後に、プロダクトの `custom.css` と `config.mjs` が出力に現れること、書き出しても変わらないこと、`config.mjs` の `sidebar` でビルドが止まることを確かめる (`CTR-SITE-017`)。
 
 | 文書 | 確かめること |
 |---|---|
 | `requirements/Data Model_v2.md` | 大文字、空白、`_` のパスの要件への参照が、そのページとアンカーに行く (`CTR-SITE-003`) |
-| `trace.json` (`docs/` の外) | `check.sh` が `site/trace.json` に写す。ダッシュボードの木とカテゴリの名前が、決まりから手で書いた値と同じになり、要件と Issue のリンクが行き先に合う (`CTR-DASH-001`、`CTR-DASH-005`)。読んだ時刻が、ビルドの手元の時間帯と関係なく、手で書いた日本時間 (`2026-10-17 18:10:55`、`2026-1-5 5:05:03`) になる (`CTR-DASH-006`)。そのあと JSON でない `trace.json` を書き、ページが GitHub を読めなかった1文だけを表示することを確かめる (`CTR-DASH-006`) |
+| `trace.json` (`docs/` の外) | `check.sh` が `.cumin-trace/trace.json` に写す。ダッシュボードの木とカテゴリの名前が、決まりから手で書いた値と同じになり、要件と Issue のリンクが行き先に合う (`CTR-DASH-001`、`CTR-DASH-005`)。読んだ時刻が、ビルドの手元の時間帯と関係なく、手で書いた日本時間 (`2026-10-17 18:10:55`、`2026-1-5 5:05:03`) になる (`CTR-DASH-006`)。そのあと JSON でない `trace.json` を書き、ページが GitHub を読めなかった1文だけを表示することを確かめる (`CTR-DASH-006`) |
 | `headings/` | 受け付けるどの見出しの形でも、タイトルが1回だけ出て、本文に繰り返さない。本文がタイトルと同じ文字の見出しを ATX、setext、HTML のどれで繰り返しても、その見出しは残る (`CTR-SITE-002`) |
 | `frontmatter/` | frontmatter に `title` がある文書は、書き方が違っても、最初の見出しを本文に残す (`CTR-SITE-002`) |
-| `server/`、`functions/` | `server` や `functions` という名前の文書のディレクトリのページは、サーバの関数ではない (`CTR-SITE-008`)。`check.sh` は、そのあと `functions/` の文書を消し、`site/public/functions/` にファイルを置いて、`check-site` が失敗することも確かめる |
+| `server/`、`functions/` | `server` や `functions` という名前の文書のディレクトリのページは、サーバの関数ではない (`CTR-SITE-008`)。`check.sh` は、そのあと `functions/` の文書を消し、`.cumin-trace/site/public/functions/` にファイルを置いて、`check-site` が失敗することも確かめる |
 | `links/` | `#`、`?`、空白を名前に持つファイルへのリンクが、そのページに行く (`CTR-SITE-010`) |
 | `sidebar/` | `docs_dir` の `index.md` のリンクの順にサイドバーが並び、置いたページとグループがリンクの文字を表示する。`docs_dir` の `index.md` の `##` 見出しが最上位のグループになり、`docs_dir` の `index.md` は、自分へリンクしても、サイドバーに出ない。`docs_dir` の `index.md` が `gamma/index.md` と `gamma/one.md` の両方にリンクすると、`gamma/one.md` は `docs_dir` の `index.md` の場所に出て、`index.md` だけになった `gamma` のグループは、そのページの項目1つになる。`index.md` でない文書だけがリンクするページ、ほかのグループの `index.md` だけがリンクするページ、どこからもリンクしていないページが、それぞれ「残り」の決まりの場所に1回だけ出る。`check.sh` は、`sidebar()` の最初の項目を、決まりから書いた項目と比べる。`.drafts/draft.md` と `.hidden.md` があり、`docs_dir` の `index.md` が `.drafts/draft.md` にリンクしても、ビルドが通り、サイドバーに出ないことも確かめる (`CTR-SITE-011`、`CTR-SITE-015`) |
 

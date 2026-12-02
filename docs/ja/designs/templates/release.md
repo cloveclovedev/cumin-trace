@@ -125,8 +125,8 @@ name: cumin-trace site
 
 # Rebuilds the site with the progress of the requirements on every push to
 # main and once a day. The workflow does not publish the site. Add a last
-# step that puts site/dist/ where the site is published. The publish step
-# also needs its own write permissions.
+# step that puts .cumin-trace/site/dist/ where the site is published. The
+# publish step also needs its own write permissions.
 #
 # GitHub can delay or drop a scheduled run when the load is high, mostly at
 # the start of an hour. The minute 42 avoids the start of the hour.
@@ -167,21 +167,23 @@ jobs:
           cd "$dir"
           grep ' cumin-trace-linux-amd64$' checksums.txt | sha256sum --check -
           chmod +x cumin-trace-linux-amd64
+      - name: cumin-trace site
+        run: '"$RUNNER_TEMP/cumin-trace/cumin-trace-linux-amd64" site'
       # A failed trace fails the job, and the later steps do not run. The
       # site is not built, and the published site stays as it was.
       - name: cumin-trace trace
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: '"$RUNNER_TEMP/cumin-trace/cumin-trace-linux-amd64" trace > site/trace.json'
+        run: '"$RUNNER_TEMP/cumin-trace/cumin-trace-linux-amd64" trace > .cumin-trace/trace.json'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: site/.node-version
+          node-version-file: .cumin-trace/site/.node-version
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: .cumin-trace/site/package-lock.json
       - name: npm ci
-        run: npm --prefix site ci
+        run: npm --prefix .cumin-trace/site ci
       - name: Build the site
-        run: npm --prefix site run build
+        run: npm --prefix .cumin-trace/site run build
 ```
 
 - きっかけは、`main` への `push` と、毎日 19:42 (UTC) の `schedule` である。19:42 (UTC) は日本時間の 4:42 であり、1日が始まる前にサイトが新しくなる。文書の変更と、GitHub の Issue の変化の両方を、ふつうは1日以内にサイトに出す。GitHub は、負荷が高いときに schedule の実行を遅らせるか落とすことがあり、毎時0分に多い。そのため0分を避ける。公開リポジトリで60日間活動がないと、GitHub は schedule を止める。
@@ -191,7 +193,7 @@ jobs:
 - cumin-trace のダウンロードは、check の workflow と同じ step である。
 - `trace` の step には `shell` を書かない。GitHub は `bash -e {0}` を実行するので、`trace` が 0 以外の終了コードで終わると、step が失敗する。続く step は既定の `if: success()` で動かないので、サイトはビルドされない。公開している場所のサイトは前のまま残る。
 - `GITHUB_REPOSITORY` は、GitHub Actions が設定する。`trace` は、そこから読むリポジトリを決める ([対応づけのコマンド](../trace/command.md))。
-- 公開の step も、成果物のアップロードもない。`site/dist/` をどこに置くかは、プロダクトが最後に step を足して決める。書いていない権限は `none` になるので、公開の step に要る書き込みの権限も、プロダクトが足す。
+- 公開の step も、成果物のアップロードもない。`.cumin-trace/site/dist/` をどこに置くかは、プロダクトが最後に step を足して決める。書いていない権限は `none` になるので、公開の step に要る書き込みの権限も、プロダクトが足す。
 - `setup-node` は、`.github/workflows/site.yml` と同じく npm のキャッシュを使う。
 - `actions/checkout` と `actions/setup-node` のコミットは、このリポジトリの `.github/workflows/site.yml` と同じである。
 

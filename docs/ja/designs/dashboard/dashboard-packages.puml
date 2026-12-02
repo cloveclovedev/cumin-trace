@@ -5,8 +5,8 @@ skinparam componentStyle rectangle
 
 package "product repository" {
   file ".cumin-trace.toml\nbase, prefix" as toml
-  package "site/" {
-    file "trace.json\nstdout of cumin-trace trace\n(git ignored)" as trace #LightYellow
+  file ".cumin-trace/trace.json\nstdout of cumin-trace trace\n(git ignored)" as trace #LightYellow
+  package ".cumin-trace/site/" {
     [package.json\ndev-trace script:\ntrace, then astro dev] as pkg #LightYellow
     [astro.config.mjs\nsidebar: one dashboard link first,\nthen the items of sidebar()] as config #LightYellow
     [src/dashboard.mjs\nread trace.json, requirement rows,\ndiscrepancies, links] as dash #LightYellow
@@ -21,7 +21,7 @@ package "product repository" {
 
 [cumin-trace trace] as ct
 cloud "GitHub API" as gh
-folder "site/dist/dashboard/index.html\nstatic file" as dist
+folder ".cumin-trace/site/dist/dashboard/index.html\nstatic file" as dist
 folder "testdata/site-cases/trace.json\nfixture" as fixture #LightYellow
 
 pkg --> ct : runs

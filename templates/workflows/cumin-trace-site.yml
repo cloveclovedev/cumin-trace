@@ -2,8 +2,8 @@ name: cumin-trace site
 
 # Rebuilds the site with the progress of the requirements on every push to
 # main and once a day. The workflow does not publish the site. Add a last
-# step that puts site/dist/ where the site is published. The publish step
-# also needs its own write permissions.
+# step that puts .cumin-trace/site/dist/ where the site is published. The
+# publish step also needs its own write permissions.
 #
 # GitHub can delay or drop a scheduled run when the load is high, mostly at
 # the start of an hour. The minute 42 avoids the start of the hour.
@@ -44,18 +44,20 @@ jobs:
           cd "$dir"
           grep ' cumin-trace-linux-amd64$' checksums.txt | sha256sum --check -
           chmod +x cumin-trace-linux-amd64
+      - name: cumin-trace site
+        run: '"$RUNNER_TEMP/cumin-trace/cumin-trace-linux-amd64" site'
       # A failed trace fails the job, and the later steps do not run. The
       # site is not built, and the published site stays as it was.
       - name: cumin-trace trace
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: '"$RUNNER_TEMP/cumin-trace/cumin-trace-linux-amd64" trace > site/trace.json'
+        run: '"$RUNNER_TEMP/cumin-trace/cumin-trace-linux-amd64" trace > .cumin-trace/trace.json'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: site/.node-version
+          node-version-file: .cumin-trace/site/.node-version
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: .cumin-trace/site/package-lock.json
       - name: npm ci
-        run: npm --prefix site ci
+        run: npm --prefix .cumin-trace/site ci
       - name: Build the site
-        run: npm --prefix site run build
+        run: npm --prefix .cumin-trace/site run build

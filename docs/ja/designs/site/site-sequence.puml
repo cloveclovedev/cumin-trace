@@ -1,5 +1,5 @@
 @startuml site-sequence
-title Sequence of npm --prefix site run build
+title Sequence of npm --prefix .cumin-trace/site run build
 skinparam shadowing false
 hide footbox
 
@@ -31,8 +31,9 @@ loop each page
 end
 
 note over astro, docs
-  inputs of the document pages: documents, diagrams, .cumin-trace.toml, site/ only
-  (the dashboard page also reads site/trace.json: see the dashboard design)
+  inputs of the document pages: documents, diagrams, .cumin-trace.toml,
+  the site template, site/custom.css, site/config.mjs only
+  (the dashboard page also reads .cumin-trace/trace.json: see the dashboard design)
   the source files are never written
 end note
 @enduml

@@ -1,30 +1,29 @@
 # ページ
 
-[ダッシュボードの設計](index.md) の細部。`site/trace.json` を読み、ダッシュボードのページを作るまでを決める。ページの並びは、[要件のワイヤーフレーム](../../requirements/dashboard/index.md) のとおり、上から、読んだ時刻、要件の進捗 (タイルの地図)、不整合、要件の一覧である。
+[ダッシュボードの設計](index.md) の細部。`.cumin-trace/trace.json` を読み、ダッシュボードのページを作るまでを決める。ページの並びは、[要件のワイヤーフレーム](../../requirements/dashboard/index.md) のとおり、上から、読んだ時刻、要件の進捗 (タイルの地図)、不整合、要件の一覧である。
 
 ## ファイル
 
-`templates/site/` に足し、`init` が `site/` の同じパスに書く。[サイトのファイルと設定](../site/files.md) の表の後ろに足す。
+`templates/site/` に足し、`cumin-trace site` が `.cumin-trace/site/` の同じパスに書く。[サイトのファイルと設定](../site/files.md) の表の後ろに足す。
 
 | 書く先 | 中身 | 要件 |
 |---|---|---|
-| `site/src/dashboard.mjs` | `trace.json` を読む `readTrace()`、要件の行、カテゴリの名前 (`areaTitle()`)、不整合、リンクを作る関数 | `CTR-DASH-001`、`CTR-DASH-005`、`CTR-DASH-006`、`CTR-DASH-009` |
-| `site/src/pages/dashboard.astro` | `StarlightPage` で包んだページ | `CTR-DASH-001`、`CTR-DASH-005` から `CTR-DASH-007`、`CTR-DASH-009` |
+| `.cumin-trace/site/src/dashboard.mjs` | `trace.json` を読む `readTrace()`、要件の行、カテゴリの名前 (`areaTitle()`)、不整合、リンクを作る関数 | `CTR-DASH-001`、`CTR-DASH-005`、`CTR-DASH-006`、`CTR-DASH-009` |
+| `.cumin-trace/site/src/pages/dashboard.astro` | `StarlightPage` で包んだページ | `CTR-DASH-001`、`CTR-DASH-005` から `CTR-DASH-007`、`CTR-DASH-009` |
 
 ほかに、次のファイルを変える。
 
-- `site/astro.config.mjs`: `sidebar()` の項目の前に、最初の項目として、ダッシュボードへのリンクを1つ置く。
-- `site/package.json`: スクリプト `dev-trace` を足す (下の「コマンド」)。
-- `site/.gitignore` (`templates/site/gitignore`): `trace.json` を足す。
-- `site/src/requirements.css`: タイルの地図、不整合、要件の一覧の見た目を足す (下の「要件の進捗」と「不整合」)。
-- `site/scripts/check-site.mjs`: 下の「確かめ方」の行を足す。
+- `.cumin-trace/site/astro.config.mjs`: `sidebar()` の項目の前に、最初の項目として、ダッシュボードへのリンクを1つ置く。
+- `.cumin-trace/site/package.json`: スクリプト `dev-trace` を足す (下の「コマンド」)。
+- `.cumin-trace/site/src/requirements.css`: タイルの地図、不整合、要件の一覧の見た目を足す (下の「要件の進捗」と「不整合」)。
+- `.cumin-trace/site/scripts/check-site.mjs`: 下の「確かめ方」の行を足す。
 - `templates/workflows/cumin-trace-site.yml` (新しい): 下の「workflow の例」。
 
 ## 入力
 
-`dashboard.mjs` の `readTrace(root)` が、`<root>/site/trace.json` を `fs.readFileSync()` で読み、`JSON.parse()` する。`import` で読まないのは、ファイルがないときにビルドを止めないためである (推測)。
+`dashboard.mjs` の `readTrace(root)` が、`<root>/.cumin-trace/trace.json` を `fs.readFileSync()` で読み、`JSON.parse()` する。`import` で読まないのは、ファイルがないときにビルドを止めないためである (推測)。
 
-`dashboard.astro` は、`root` を `settings.mjs` から読まず、`process.cwd()` の親とする。ビルドはページを `site/dist/` の下にまとめるので、`settings.mjs` の `import.meta.url` から決めた `root` は `site/dist` になる (2026-10-20 にビルドで確かめた)。Astro は `site/` で動き、`site/` を自分の root とするので、その親がリポジトリの最上位である。設定は `readSettings(root)` に渡して読む。
+`dashboard.astro` は、`root` を `settings.mjs` から読まず、`process.cwd()` の2つ上とする。ビルドはページを `.cumin-trace/site/dist/` の下にまとめるので、`settings.mjs` の `import.meta.url` から決めた `root` は `.cumin-trace/site/dist` になる (2026-10-20 にビルドで確かめた)。Astro は `.cumin-trace/site/` で動き、そこを自分の root とするので、2つ上がリポジトリの最上位である。設定は `readSettings(root)` に渡して読む。
 
 次のどれかのとき、`readTrace()` は「読めない」を返す。
 
@@ -121,23 +120,23 @@
 
 ## コマンド
 
-`site/package.json` と `templates/site/package.json` に、次のスクリプトを足す。
+`templates/site/package.json` に、次のスクリプトを足す。
 
 | コマンド | すること |
 |---|---|
-| `npm --prefix site run dev-trace` | `cumin-trace trace` を動かし、成功したときだけ `trace.json` を置き、`astro dev` を始める |
+| `npm --prefix .cumin-trace/site run dev-trace` | `cumin-trace trace` を動かし、成功したときだけ `trace.json` を置き、`astro dev` を始める |
 
-スクリプトの中身 (`site/` で動く。npm がスクリプトを `sh` で動かし、`node_modules/.bin` を `PATH` に足すことは推測):
+スクリプトの中身 (`.cumin-trace/site/` で動く。npm がスクリプトを `sh` で動かし、`node_modules/.bin` を `PATH` に足すことは推測):
 
 ```sh
-rm -f trace.json; (cd .. && cumin-trace trace > site/trace.json.tmp) && mv trace.json.tmp trace.json; rm -f trace.json.tmp; astro dev
+rm -f ../trace.json; (cd ../.. && cumin-trace trace > .cumin-trace/trace.json.tmp) && mv ../trace.json.tmp ../trace.json; rm -f ../trace.json.tmp; astro dev
 ```
 
 - `trace` はリポジトリの最上位で動かす。設定と要件文書をそこから読むためである。
 - 標準出力を一時ファイルに書き、成功したときだけ名前を変える。シェルのリダイレクトは `trace` の前にファイルを作るので、直接 `trace.json` に書くと、失敗しても空のファイルが残る。
 - 前の `trace.json` も消す。失敗したときに古い進捗を表示しないためである。
 - `cumin-trace` が `PATH` にない、token がない、のどちらでも `trace` が失敗し、`astro dev` は始まる。ダッシュボードは GitHub を読めなかったことだけを表示する。
-- token は、`GITHUB_TOKEN=$(gh auth token) npm --prefix site run dev-trace` のように渡す ([対応づけのコマンド](../trace/command.md) の「環境変数」)。
+- token は、`GITHUB_TOKEN=$(gh auth token) npm --prefix .cumin-trace/site run dev-trace` のように渡す ([対応づけのコマンド](../trace/command.md) の「環境変数」)。
 
 ## workflow の例
 
@@ -145,10 +144,10 @@ rm -f trace.json; (cd .. && cumin-trace trace > site/trace.json.tmp) && mv trace
 
 - きっかけ: `main` への `push` と `schedule`。
 - 権限: `contents: read`、`issues: read`、`pull-requests: read`。
-- step: checkout (`fetch-depth: 0` ですべての履歴を取る。`CTR-TRC-010` の変更後の未起票は git の履歴で決める)、`cumin-trace-check.yml` と同じ cumin-trace のダウンロード、`cumin-trace trace > site/trace.json` (`GITHUB_TOKEN: ${{ github.token }}`)、`actions/setup-node` (`node-version-file: site/.node-version`)、`npm --prefix site ci`、`npm --prefix site run build`。
+- step: checkout (`fetch-depth: 0` ですべての履歴を取る。`CTR-TRC-010` の変更後の未起票は git の履歴で決める)、`cumin-trace-check.yml` と同じ cumin-trace のダウンロード、`cumin-trace site`、`cumin-trace trace > .cumin-trace/trace.json` (`GITHUB_TOKEN: ${{ github.token }}`)、`actions/setup-node` (`node-version-file: .cumin-trace/site/.node-version`)、`npm --prefix .cumin-trace/site ci`、`npm --prefix .cumin-trace/site run build`。
 - trace が失敗すると、step が失敗し、続く step は動かない (公式文書で確かめた。[リリースと workflow](../templates/release.md) の「プロダクトのサイトの workflow」)。ビルドしないので、公開している場所のサイトは前のまま残る。
-- `site/dist/` をどこに置くかは書かない。プロダクトが、最後に step を足す。
-- このリポジトリの `.github/workflows/site.yml` も、公開する実行 (`main` への `push` と毎日 19:42 UTC (日本時間 4:42) の `schedule`) で、`npm ci` のあとに `go run ./cmd/cumin-trace trace > site/trace.json` を動かす。権限は例と同じ3つである。trace が失敗すると、ビルドも公開もしない。Pull Request のビルドは trace を動かさない。
+- `.cumin-trace/site/dist/` をどこに置くかは書かない。プロダクトが、最後に step を足す。
+- このリポジトリの `.github/workflows/site.yml` も、公開する実行 (`main` への `push` と毎日 19:42 UTC (日本時間 4:42) の `schedule`) で、`npm ci` のあとに `go run ./cmd/cumin-trace trace > .cumin-trace/trace.json` を動かす。権限は例と同じ3つである。trace が失敗すると、ビルドも公開もしない。Pull Request のビルドは trace を動かさない。
 
 ## 確かめ方
 
@@ -158,7 +157,7 @@ rm -f trace.json; (cd .. && cumin-trace trace > site/trace.json.tmp) && mv trace
 
 | 今の行 | 失敗する理由 | 変更 |
 |---|---|---|
-| `CTR-SITE-012` 各ページが `pageURL()` の URL にある | `site/dist/dashboard/index.html` は文書のページではない | 文書のページのほかに、`dashboard/index.html` の1つだけを受け付ける。ほかの `index.html` は今のとおり失敗する |
+| `CTR-SITE-012` 各ページが `pageURL()` の URL にある | `.cumin-trace/site/dist/dashboard/index.html` は文書のページではない | 文書のページのほかに、`dashboard/index.html` の1つだけを受け付ける。ほかの `index.html` は今のとおり失敗する |
 | `CTR-SITE-011` サイドバーの `<a>` が `sidebar()` の項目と同じ順 | サイドバーの最初に、ダッシュボードへのリンクが1つ増える | サイドバーの最初のリンクが `<base>dashboard/` であることを確かめ、そのあとのリンクの並びを、今のとおり `sidebar()` の項目と比べる。最上位の項目の確かめ方も、ダッシュボードへのリンクを飛ばす。`docs_dir` の `index.md` のページはサイドバーに出ない。`docs_dir` の `index.md` のリンクの順との比べ方は、ダッシュボードへのリンクのあとから始まる |
 
 `CTR-SITE-002` から `CTR-SITE-010` の行は、`docs_dir` の文書から作ったページだけを調べるので、変えない。
@@ -169,13 +168,13 @@ rm -f trace.json; (cd .. && cumin-trace trace > site/trace.json.tmp) && mv trace
 
 | 確かめること | 要件 |
 |---|---|
-| `site/dist/dashboard/index.html` がある。各ページのサイドバーの最初のリンクの `href` が `<base>dashboard/` である | `CTR-DASH-001`、`CTR-DASH-005` |
+| `.cumin-trace/site/dist/dashboard/index.html` がある。各ページのサイドバーの最初のリンクの `href` が `<base>dashboard/` である | `CTR-DASH-001`、`CTR-DASH-005` |
 | `trace.json` が「読めない」とき、ページの本文が GitHub を読めなかった1文だけで、表がない | `CTR-DASH-006` |
 | 読めたとき、読んだ時刻の `<time>` の `datetime` が `read_at` と同じで、その文字が `japanTime()` の値と同じである | `CTR-DASH-006` |
 | 地図と一覧のカテゴリが `tree()` のカテゴリと `areaTitle()` の名前と同じである。タイルと一覧の行が `tree()` の要件の行と同じ順と値 (変更後の未起票の `data-changed` を含む) である。廃止した要件がない。表と `<details>` がない | `CTR-DASH-001` |
 | 要件のリンクの行き先のページと `id` が出力にある。要求Issueと実装Issueのリンクが `issueURL()` と同じである | `CTR-DASH-005` |
 | 不整合の見出しが地図と一覧の間にある。各行の種類、要求Issueのリンク、ID とそのリンクが、`discrepancies()` と同じ順と値である。空なら不整合の見出しも行もない | `CTR-DASH-009` |
-| `site/dist/` に `trace.json` がない。サーバの関数がない (今の `CTR-SITE-008` の行) | `CTR-DASH-007` |
+| `.cumin-trace/site/dist/` に `trace.json` がない。サーバの関数がない (今の `CTR-SITE-008` の行) | `CTR-DASH-007` |
 
 `testdata/site-cases/trace.json` は、`testdata/site-cases/docs/` の要件の ID を使う fixture である。次を含む。
 
@@ -187,6 +186,6 @@ rm -f trace.json; (cd .. && cumin-trace trace > site/trace.json.tmp) && mv trace
 - ほかのリポジトリの sub-issue
 - `changed_after_done` が `true` の要件 (変更後の未起票)。ほかの要件は `changed_after_done` を持たず、古い `trace.json` の代わりになる
 
-`check.sh` は、fixture を `site/trace.json` に写して `check-site` を動かす。`check-site` が関数と同じ値を期待するだけでは、関数の決まりの誤りを見つけられない。そのため、`check.sh` は、サイドバーの確かめ方と同じく、`tree()` と `discrepancies()` の出力を、決まりから手で書いた固定の値と比べる。地図と一覧で `data-changed="true"` を持つのが、変更後の未起票の要件だけであることも確かめる。そのあと、`discrepancies` を空にした `trace.json` で、もう一度動かし、不整合の見出しがないことを確かめる。最後に、JSON でない `trace.json` を書いて、もう一度動かし、読めないときの行を確かめる。このリポジトリの `site.yml` は、Pull Request では `trace.json` なしでビルドするので、ファイルがないときの行を確かめる。公開する実行では、trace の出力で、読めたときの行を確かめる。
+`check.sh` は、fixture を `.cumin-trace/trace.json` に写して `check-site` を動かす。`check-site` が関数と同じ値を期待するだけでは、関数の決まりの誤りを見つけられない。そのため、`check.sh` は、サイドバーの確かめ方と同じく、`tree()` と `discrepancies()` の出力を、決まりから手で書いた固定の値と比べる。地図と一覧で `data-changed="true"` を持つのが、変更後の未起票の要件だけであることも確かめる。そのあと、`discrepancies` を空にした `trace.json` で、もう一度動かし、不整合の見出しがないことを確かめる。最後に、JSON でない `trace.json` を書いて、もう一度動かし、読めないときの行を確かめる。このリポジトリの `site.yml` は、Pull Request では `trace.json` なしでビルドするので、ファイルがないときの行を確かめる。公開する実行では、trace の出力で、読めたときの行を確かめる。
 
 `CTR-DASH-005` のクリックの行き先は、Maintainer が `demo` で見る。

@@ -39,9 +39,8 @@ jobs:
     outputs:
       changed: ${{ steps.changes.outputs.changed }}
     steps:
-      # The site is built only from these paths, and the cases of the page
-      # building check the code of site/. Any other change leaves it
-      # as it is. When the changed files cannot be listed, the job builds.
+      # The site is built only from these paths, with the template that
+      # cumin-trace site writes. Any other change leaves it as it is. When the changed files cannot be listed, the job builds.
       - name: Find whether the site changes
         id: changes
         env:
@@ -63,7 +62,7 @@ jobs:
             files="$(gh api "repos/$REPOSITORY/compare/$base...$head" --jq '.files[].filename')"; then
             # The compare API lists 300 files at most.
             if [ "$(printf '%s\n' "$files" | grep -c .)" -lt 300 ] &&
-              ! printf '%s\n' "$files" | grep -Eq '^(docs/ja/|site/|testdata/site-cases/|\.cumin-trace\.toml$|\.github/workflows/site\.yml$)'; then
+              ! printf '%s\n' "$files" | grep -Eq '^(docs/ja/|site/|templates/site/|templates/templates\.go$|internal/site/|cmd/|go\.(mod|sum)$|testdata/site-cases/|\.cumin-trace\.toml$|\.github/workflows/site\.yml$)'; then
               changed=false
             fi
           fi
@@ -75,30 +74,33 @@ jobs:
           # The trace reads the git history of the requirements (CTR-TRC-010).
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        if: steps.changes.outputs.changed == 'true'
+        with:
+          go-version-file: go.mod
+      - name: cumin-trace site
+        if: steps.changes.outputs.changed == 'true'
+        run: go run ./cmd/cumin-trace site
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: steps.changes.outputs.changed == 'true'
         with:
-          node-version-file: site/.node-version
+          node-version-file: .cumin-trace/site/.node-version
           cache: npm
-          cache-dependency-path: site/package-lock.json
+          cache-dependency-path: .cumin-trace/site/package-lock.json
       - name: npm ci
         if: steps.changes.outputs.changed == 'true'
-        run: npm --prefix site ci
+        run: npm --prefix .cumin-trace/site ci
       # Only a run that publishes reads GitHub. A failed trace fails the job,
       # and the later steps do not run: no build, no deploy.
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        if: steps.changes.outputs.changed == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        with:
-          go-version-file: go.mod
       - name: cumin-trace trace
         if: steps.changes.outputs.changed == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: go run ./cmd/cumin-trace trace > site/trace.json
+        run: go run ./cmd/cumin-trace trace > .cumin-trace/trace.json
       # check-site builds the site, then checks the pages.
       - name: Build and check the site
         if: steps.changes.outputs.changed == 'true'
-        run: npm --prefix site run check-site
+        run: npm --prefix .cumin-trace/site run check-site
       # The cases of the page building (docs/ja/designs/site/build.md): paths,
       # frontmatter, titles, and links that the documents of this repository
       # do not hold.
@@ -108,7 +110,7 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: steps.changes.outputs.changed == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          path: site/dist
+          path: .cumin-trace/site/dist
 
   site-deploy:
     name: site-deploy
