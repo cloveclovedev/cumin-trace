@@ -11,7 +11,7 @@ import (
 )
 
 // CTR-TPL-005: after init, the skill directory holds SKILL.md and one
-// template for each of the nine kinds of document, with or without an area.
+// template for each of the ten kinds of document, with or without an area.
 func TestTheSkillHoldsOneTemplateForEachKind(t *testing.T) {
 	for _, area := range []string{"TASK", ""} {
 		t.Run("area "+area, func(t *testing.T) {
@@ -26,7 +26,7 @@ func TestTheSkillHoldsOneTemplateForEachKind(t *testing.T) {
 			for _, entry := range entries {
 				names = append(names, entry.Name())
 			}
-			want := "architecture.md,area.md,backlog.md,design-detail.md,design-index.md,entry.md,glossary.md,overview.md,technology.md"
+			want := "architecture.md,area.md,backlog.md,design-detail.md,design-index.md,entry.md,glossary.md,overview.md,technology.md,top.md"
 			if got := strings.Join(names, ","); got != want {
 				t.Errorf("got templates %s, want %s", got, want)
 			}
@@ -37,13 +37,14 @@ func TestTheSkillHoldsOneTemplateForEachKind(t *testing.T) {
 	}
 }
 
-// CTR-TPL-005: each of the seven templates of CTR-TPL-001 in the skill has
+// CTR-TPL-005: each of the eight templates of CTR-TPL-001 in the skill has
 // the same bytes as the document that init writes.
 func TestTheSharedTemplatesOfTheSkillMatchTheDocuments(t *testing.T) {
 	root := t.TempDir()
 	runInit(t, root, "PC", "TASK")
 
 	documents := map[string]string{
+		"top.md":          "docs/ja/index.md",
 		"entry.md":        "docs/ja/requirements/index.md",
 		"overview.md":     "docs/ja/requirements/overview.md",
 		"technology.md":   "docs/ja/requirements/technology.md",
@@ -78,7 +79,8 @@ func TestTheSkillGivesEachInstruction(t *testing.T) {
 		"Run `cumin-trace check` at the top of the repository.",
 		"Fix every error that the check prints.",
 		"Write the page to `<requirements_dir>/<area in lower case>/index.md`.",
-		"Add a row for the new area to the table of areas on the entry page, `<requirements_dir>/index.md`.",
+		"Add a row for the new area to the table of areas on the index, `<requirements_dir>/index.md`, and a link to the new page to the top page, `docs/ja/index.md`.",
+		"When you add a page, add a link to it to the top page",
 		"Replace the area of the template with the new area in every ID.",
 		"Draw the diagram of the area as `overview.puml` in the same directory. Render it to `overview.svg` in that directory.",
 	} {
@@ -87,6 +89,7 @@ func TestTheSkillGivesEachInstruction(t *testing.T) {
 		}
 	}
 	rows := map[string]string{
+		"top.md":   "Set by cumin-trace",
 		"entry.md": "Set by cumin-trace", "overview.md": "Set by cumin-trace", "area.md": "Set by cumin-trace",
 		"glossary.md": "Set by cumin-trace", "backlog.md": "Set by cumin-trace",
 		"technology.md": "Recommended", "architecture.md": "Recommended",
@@ -107,7 +110,7 @@ func TestTheSkillGivesEachInstruction(t *testing.T) {
 	}
 }
 
-// CTR-TPL-008: the entry of a design document has the headings 要件, 全体像,
+// CTR-TPL-008: the main page of a design document has the headings 要件, 全体像,
 // 決めたこと, and 未決事項, and the detail has a place for exact values and a
 // place for the verified APIs and libraries.
 func TestTheDesignTemplatesHaveTheirPlaces(t *testing.T) {
@@ -116,11 +119,11 @@ func TestTheDesignTemplatesHaveTheirPlaces(t *testing.T) {
 
 	entry := readFile(t, root, SkillDir+"/templates/design-index.md")
 	if got := strings.Join(headings(entry), ","); got != "要件,全体像,決めたこと,未決事項" {
-		t.Errorf("got level 2 headings %q of the design entry, want 要件, 全体像, 決めたこと, 未決事項", got)
+		t.Errorf("got level 2 headings %q of the main page, want 要件, 全体像, 決めたこと, 未決事項", got)
 	}
 	for _, place := range []string{"(../../architecture/overview.md)", "- 理由: ", "- 採らなかった案: ", "- 細部: ", "この節ごと消す"} {
 		if !strings.Contains(entry, place) {
-			t.Errorf("the design entry has no %q:\n%s", place, entry)
+			t.Errorf("the main page has no %q:\n%s", place, entry)
 		}
 	}
 

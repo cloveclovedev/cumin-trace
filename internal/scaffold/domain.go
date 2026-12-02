@@ -30,6 +30,8 @@ type File struct {
 func Files(area string) []File {
 	files := []File{
 		{Target: core.SettingsFile, Source: "settings.toml", Mode: 0o644},
+		// The top page of all documents, and of the site (CTR-TPL-001, CTR-SITE-015).
+		{Target: TopPage, Source: "docs/top.md", Mode: 0o644},
 		{Target: core.DefaultRequirementsDir + "/index.md", Source: "docs/entry.md", Mode: 0o644},
 		{Target: core.DefaultRequirementsDir + "/overview.md", Source: "docs/overview.md", Mode: 0o644},
 		{Target: core.DefaultRequirementsDir + "/technology.md", Source: "docs/technology.md", Mode: 0o644},
@@ -46,7 +48,7 @@ func Files(area string) []File {
 	}
 	// The source code structure is outside the requirement documents (CTR-TPL-009).
 	files = append(files, File{Target: "docs/ja/architecture/overview.md", Source: "docs/architecture.md", Mode: 0o644})
-	// The skill holds the nine templates, written from the same embedded text
+	// The skill holds the ten templates, written from the same embedded text
 	// as the documents (CTR-TPL-005, CTR-TPL-008).
 	files = append(files, File{Target: SkillDir + "/SKILL.md", Source: "skill/SKILL.md", Mode: 0o644})
 	for _, name := range skillTemplates {
@@ -67,6 +69,9 @@ func Files(area string) []File {
 	return files
 }
 
+// TopPage is the top page of the documents (CTR-TPL-001).
+const TopPage = "docs/ja/index.md"
+
 // SkillDir is the directory of the skill for writing documents (CTR-TPL-005).
 const SkillDir = ".claude/skills/cumin-trace-docs"
 
@@ -82,10 +87,11 @@ const CheckWorkflow = ".github/workflows/cumin-trace-check.yml"
 const SiteWorkflow = ".github/workflows/cumin-trace-site.yml"
 
 // skillTemplates names the templates of the skill, one for each kind of
-// document, in the order that init writes them. The seven kinds of
-// CTR-TPL-001 come first, then the entry and the detail of a design document
+// document, in the order that init writes them. The eight kinds of
+// CTR-TPL-001 come first, then the main page and the detail of a design document
 // (CTR-TPL-008).
 var skillTemplates = []string{
+	"top.md",
 	"entry.md",
 	"overview.md",
 	"technology.md",
@@ -132,10 +138,11 @@ func ReleaseVersion(version string) string {
 // release version into the embedded text. An empty area says that the
 // product has no area yet.
 func Values(prefix, area, version string) *strings.Replacer {
-	areas, areaRows, areaName := "[]", "", "<AREA>"
+	areas, areaRows, areaLinks, areaName := "[]", "", "", "<AREA>"
 	if area != "" {
 		areas = fmt.Sprintf("[%q]", area)
 		areaRows = fmt.Sprintf("| `%s` | [%s](%s/index.md) | <!-- このカテゴリで決めること --> |\n", area, area, areaDir(area))
+		areaLinks = fmt.Sprintf("- [%s](requirements/%s/index.md)\n", area, areaDir(area))
 		areaName = area
 	}
 	return strings.NewReplacer(
@@ -144,6 +151,7 @@ func Values(prefix, area, version string) *strings.Replacer {
 		"{{area_dir}}", areaDir(area),
 		"{{areas}}", areas,
 		"{{area_rows}}", areaRows,
+		"{{area_links}}", areaLinks,
 		"{{version}}", version,
 	)
 }

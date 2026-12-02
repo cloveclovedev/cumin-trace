@@ -24,7 +24,8 @@ cumin-trace init <prefix> [<area>]
 | File | Content |
 |---|---|
 | `.cumin-trace.toml` | `prefix = "PC"` and `areas = ["TASK"]` |
-| `docs/ja/requirements/index.md` | The entry page, with links to the other pages and a row for the area |
+| `docs/ja/index.md` | The top page of the documents and of the site: links to all pages, in the order to read |
+| `docs/ja/requirements/index.md` | The index, with links to the other pages and a row for the area |
 | `docs/ja/requirements/overview.md` | The overview: problem, goal, measures, people, out of scope, and phases |
 | `docs/ja/requirements/technology.md` | The technology page: structure, technologies with reasons, library policy, and open choices |
 | `docs/ja/requirements/glossary.md` | The glossary: one term for each row, with the words not to use and the English term |
@@ -33,13 +34,13 @@ cumin-trace init <prefix> [<area>]
 | `docs/ja/requirements/task/overview.puml` and `overview.svg` | The example diagram of the area page |
 | `docs/ja/architecture/overview.md` | The source code structure: a place for a diagram, and a table of packages, roles, and designs |
 | `.claude/skills/cumin-trace-docs/SKILL.md` | The skill `cumin-trace-docs` for Claude Code, which tells an agent how to write the requirement and design documents |
-| `.claude/skills/cumin-trace-docs/templates/` | The nine templates of the skill: the entry page, the overview, the technology page, the glossary, the backlog, the area page, the source code structure, and the entry and the detail of a design document |
+| `.claude/skills/cumin-trace-docs/templates/` | The ten templates of the skill: the top page, the index, the overview, the technology page, the glossary, the backlog, the area page, the source code structure, and the main page and the detail of a design document |
 | `scripts/render-diagrams.sh` | The script that renders each PlantUML diagram (`.puml`) to SVG with Docker, as in cumin-works. Mode `0755` |
 | `tools/plantuml/Dockerfile` | The PlantUML image of the script, with a Japanese font |
 | `.github/workflows/cumin-trace-check.yml` | The workflow `cumin-trace check`. It runs the format check on every pull request with the release binary of the same version as `init` |
 | `.github/workflows/cumin-trace-site.yml` | The example workflow `cumin-trace site`. On a push to `main` and once a day, it writes the site template with `cumin-trace site` and the progress with `cumin-trace trace > .cumin-trace/trace.json`, both with the same release binary, then builds the site. A failed trace stops the job before the build. It has read permissions only and publishes nothing: add your own last step that publishes `.cumin-trace/site/dist/`. The publish step also needs its own write permissions |
 
-Without an area, `init` writes `.cumin-trace.toml` with `areas = []`, and every page except the area page and its diagram. The skill still holds all nine templates. Its area template holds `<AREA>` in place of the area.
+Without an area, `init` writes `.cumin-trace.toml` with `areas = []`, and every page except the area page and its diagram. The skill still holds all ten templates. Its area template holds `<AREA>` in place of the area.
 
 `init` prints one line for each file: `written <path>`, or `skipped <path>: already exists`. A binary without a release version (`v<number>.<number>.<number>`) writes no workflow. Such a binary has a pseudo-version, a `+dirty` build, or `(devel)`. For each of the two workflows, it prints `skipped <path>: this cumin-trace has no version; use a release binary`. It never changes a file that exists. The exit code is 0 when every file is written or skipped. The exit code is 2 when an argument is wrong or a file cannot be written.
 

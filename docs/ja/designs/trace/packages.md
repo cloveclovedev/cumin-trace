@@ -15,7 +15,7 @@
 | `internal/platform/github.go` | GraphQL の3つの問い合わせとページの繰り返し。問い合わせが読む値をすべて持つ、このファイルで定義した Go の型 (`Issue`、`SubIssue`、`PullRequest`) を返す |
 | `internal/core/settings.go` | `requirement_label` のキーを足す |
 
-## 入口
+## エントリーポイント
 
 ```go
 // internal/trace
@@ -31,7 +31,7 @@ func Run(root string, env Env, stdout, stderr io.Writer) (int, error)
 ```
 
 - 戻り値の数は書式のエラーの件数で、`error` は対応づけができないことを表す。`main.go` は、`check` と同じく、0 件なら 0、1 件以上なら 1、`error` なら 2 で終わる。
-- `internal/platform` (パッケージ名 `platform`) の入口は、`platform.NewGitHubClient(url, token string) *GitHubClient` と `(*GitHubClient).IssuesWithLabel(owner, name, label string) ([]platform.Issue, error)` である。sub-issue の続きと閉じた Pull Request も、この1つの呼び出しの中で読む。
+- `internal/platform` (パッケージ名 `platform`) のエントリーポイントは、`platform.NewGitHubClient(url, token string) *GitHubClient` と `(*GitHubClient).IssuesWithLabel(owner, name, label string) ([]platform.Issue, error)` である。sub-issue の続きと閉じた Pull Request も、この1つの呼び出しの中で読む。
 
 ## 依存
 

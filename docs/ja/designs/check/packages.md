@@ -20,8 +20,8 @@
 - `internal/requirement/` は `internal/core/` を import しない。読み取りは、リポジトリの最上位、要件文書のディレクトリ、接頭辞を引数で受け取り、`service.go` が設定から渡す。
 - `internal/check/` は `net/http` を import せず、環境変数も読まない (`CTR-CHK-004`)。
 
-## 入口
+## エントリーポイント
 
-`check.Run(root string, stdout io.Writer) (int, error)` が入口である。`root` はリポジトリの最上位のディレクトリ、戻り値はエラーの件数である。`main.go` は `root` に `.` を渡す。
+`check.Run(root string, stdout io.Writer) (int, error)` がエントリーポイントである。`root` はリポジトリの最上位のディレクトリ、戻り値はエラーの件数である。`main.go` は `root` に `.` を渡す。
 
 `check.WriteErrors(w io.Writer, errs []check.Error) error` は、エラーを1つにつき1行で `w` に書く。`check.Run` と `trace.Run` の両方が使い、同じ行を出す (`CTR-TRC-009`)。
