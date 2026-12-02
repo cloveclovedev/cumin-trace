@@ -180,7 +180,7 @@ A release binary prints its tag, for example `v0.1.0`. A binary that `go build` 
 Wrong arguments print the usage line on the standard error and exit with 2:
 
 ```text
-cumin-trace: usage: cumin-trace check | cumin-trace export | cumin-trace init <prefix> [<area>] | cumin-trace trace | cumin-trace version
+cumin-trace: usage: cumin-trace check | cumin-trace export | cumin-trace init <prefix> [<area>] | cumin-trace site | cumin-trace trace | cumin-trace version
 ```
 
 ## Check the documents of this repository

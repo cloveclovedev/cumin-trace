@@ -202,7 +202,7 @@ if npm --prefix "$site" run check-site -- --site-name "$prefix" > "$work/out.txt
   echo "check-site passed with a server function in dist/functions"
   exit 1
 fi
-if ! grep -q '^dist/functions: the output has a server function' "$work/out.txt"; then
+if ! grep -q '^.cumin-trace/site/dist/functions: the output has a server function' "$work/out.txt"; then
   cat "$work/out.txt"
   echo "check-site failed for another reason than the server function"
   exit 1

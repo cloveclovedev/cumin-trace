@@ -98,14 +98,20 @@ func TestGitSeesNoFileOfTheSiteTemplate(t *testing.T) {
 		t.Fatalf("git init: %v\n%s", err, out)
 	}
 
+	// The settings file of the test is committed to git's index, so that
+	// the status shows only what the command writes.
+	if out, err := exec.Command("git", "-C", root, "add", "--", ".cumin-trace.toml").CombinedOutput(); err != nil {
+		t.Fatalf("git add: %v\n%s", err, out)
+	}
+
 	run(t, root)
 
 	out, err := exec.Command("git", "-C", root, "status", "--porcelain", "--untracked-files=all").Output()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(out) != "?? .cumin-trace.toml\n" {
-		t.Errorf("git sees:\n%s\nwant only the settings file of the test", out)
+	if string(out) != "A  .cumin-trace.toml\n" {
+		t.Errorf("git sees:\n%s\nwant only the settings file that the test added", out)
 	}
 }
 
@@ -250,5 +256,20 @@ func TestRefusesADirectoryWithoutTheSettings(t *testing.T) {
 	}
 	if !missing(root, StateDir) {
 		t.Errorf("the command wrote %s", StateDir)
+	}
+}
+
+// CTR-SITE-001: a settings path that is no file stops the command with its
+// own message, not with the advice to move to the top of the repository.
+func TestRefusesSettingsThatAreNoFile(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, ".cumin-trace.toml"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	err := Run(root, io.Discard)
+
+	if err == nil || err.Error() != ".cumin-trace.toml is not a file" {
+		t.Errorf("got error %v, want the settings that are no file", err)
 	}
 }

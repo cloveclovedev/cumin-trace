@@ -28,9 +28,16 @@ func open(root string) (*output, error) {
 	// The site template reads the settings and the documents from the
 	// directory above StateDir, so the run must be at the top of the
 	// repository.
-	if info, err := r.Stat(core.SettingsFile); err != nil || !info.Mode().IsRegular() {
+	info, err := r.Stat(core.SettingsFile)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		err = fmt.Errorf("no %s here; run the command at the top of the repository", core.SettingsFile)
+	case err == nil && !info.Mode().IsRegular():
+		err = fmt.Errorf("%s is not a file", core.SettingsFile)
+	}
+	if err != nil {
 		r.Close()
-		return nil, fmt.Errorf("no %s here; run the command at the top of the repository", core.SettingsFile)
+		return nil, err
 	}
 	out := &output{root: r}
 	if err := out.prepare(); err != nil {

@@ -36,7 +36,7 @@
 
 `cumin-trace site` は、次の順に動く。書くのは `.cumin-trace/` の下だけで、`site/` と文書は変えない (`CTR-SITE-017`)。ネットワークも token も使わない。
 
-1. 現在のディレクトリに `.cumin-trace.toml` があることを確かめる。なければ、`no .cumin-trace.toml here; run the command at the top of the repository` で終わる。テンプレートは `.cumin-trace/site/` の2つ上から設定と文書を読むので、リポジトリの最上位でないところに書くと、違う場所を読むサイトになる。
+1. 現在のディレクトリに `.cumin-trace.toml` があることを確かめる。なければ、`no .cumin-trace.toml here; run the command at the top of the repository` で終わる。ファイルでなければ `.cumin-trace.toml is not a file` で、読めなければその理由で終わる。テンプレートは `.cumin-trace/site/` の2つ上から設定と文書を読むので、リポジトリの最上位でないところに書くと、違う場所を読むサイトになる。
 2. `.cumin-trace` と `.cumin-trace/site` が、ないか、ディレクトリであることを確かめる。リンクやファイルなら、エラーで終わる。
 3. `.cumin-trace/site/` が空でなく、印のファイル `.generated-by-cumin-trace` がなければ、何も消さずにエラーで終わる。
 4. 印のファイルと、`*` の1行の `.cumin-trace/.gitignore` を書く。印を先に書くので、途中で止まっても、次の実行で書き直せる。
