@@ -260,15 +260,15 @@ func TestTheTopPageLinksToEveryPage(t *testing.T) {
 // CTR-TPL-001: the index links to the overview, the technology page,
 // the glossary, the backlog, and the source code structure, as
 // docs/ja/designs/templates/files.md says.
-func TestTheEntryPageLinksToThePages(t *testing.T) {
+func TestTheIndexLinksToThePages(t *testing.T) {
 	root := t.TempDir()
 	runInit(t, root, "PC", "")
 
-	entry := readFile(t, root, "docs/ja/requirements/index.md")
+	index := readFile(t, root, "docs/ja/requirements/index.md")
 
 	for _, link := range []string{"(overview.md)", "(technology.md)", "(glossary.md)", "(backlog.md)", "(../architecture/overview.md)"} {
-		if !strings.Contains(entry, link) {
-			t.Errorf("the index has no link %s:\n%s", link, entry)
+		if !strings.Contains(index, link) {
+			t.Errorf("the index has no link %s:\n%s", link, index)
 		}
 	}
 }

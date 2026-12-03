@@ -6,6 +6,8 @@ import (
 	"io/fs"
 	"os"
 	"path"
+
+	"github.com/cloveclovedev/cumin-trace/internal/core"
 )
 
 // output is Dir in a repository. Every path goes through the os.Root of the
@@ -14,12 +16,27 @@ type output struct {
 	root *os.Root
 }
 
-// open opens the repository and makes sure that Dir may be written: each of
+// open opens the repository and makes sure that Dir may be written: the
+// repository has the settings file at its top, each of
 // StateDir and Dir is missing or a directory, and Dir is empty or has the
 // marker of an earlier run.
 func open(root string) (*output, error) {
 	r, err := os.OpenRoot(root)
 	if err != nil {
+		return nil, err
+	}
+	// The site template reads the settings and the documents from the
+	// directory above StateDir, so the run must be at the top of the
+	// repository.
+	info, err := r.Stat(core.SettingsFile)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		err = fmt.Errorf("no %s here; run the command at the top of the repository", core.SettingsFile)
+	case err == nil && !info.Mode().IsRegular():
+		err = fmt.Errorf("%s is not a file", core.SettingsFile)
+	}
+	if err != nil {
+		r.Close()
 		return nil, err
 	}
 	out := &output{root: r}

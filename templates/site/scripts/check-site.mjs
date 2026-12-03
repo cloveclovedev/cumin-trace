@@ -12,6 +12,9 @@ import { areaTitle, discrepancies, issueURL, japanTime, readTrace, requirementUR
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(site, "dist");
+// The site directory as the problem lines name it, from the top of the
+// repository: the workflows and the person run the check from there.
+const shownSite = relative(root, site).split(sep).join("/");
 const settings = readSettings();
 const problems = [];
 const docs = join(root, settings.docsDir);
@@ -70,9 +73,9 @@ const id = `${settings.prefix}-[A-Z0-9]+-[0-9]{3}(?:\\.[1-9][0-9]*)?`;
 // the output directory of that name, so such a directory may hold the pages
 // of documents, and no other file.
 const config = readFileSync(join(site, "astro.config.mjs"), "utf8");
-if (/\badapter\s*:/.test(config)) problems.push("site/astro.config.mjs: the config has an adapter, want static files only");
-if (/\boutput\s*:\s*["'`]server["'`]/.test(config)) problems.push('site/astro.config.mjs: the config has output "server", want static files only');
-if (existsSync(join(dist, "_worker.js"))) problems.push("dist/_worker.js: the output has a server function, want static files only");
+if (/\badapter\s*:/.test(config)) problems.push(`${shownSite}/astro.config.mjs: the config has an adapter, want static files only`);
+if (/\boutput\s*:\s*["'`]server["'`]/.test(config)) problems.push(`${shownSite}/astro.config.mjs: the config has output "server", want static files only`);
+if (existsSync(join(dist, "_worker.js"))) problems.push(`${shownSite}/dist/_worker.js: the output has a server function, want static files only`);
 const documentPages = new Set();
 const dashboardURL = `${settings.base}dashboard/`;
 const dashboardFile = pageFile(dashboardURL);
@@ -86,7 +89,7 @@ for (const name of ["_functions", "functions", "server"]) {
   const files = statSync(dir).isDirectory() ? readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => !e.isDirectory()).map((e) => join(e.parentPath, e.name)) : [dir];
   const others = files.filter((file) => !documentPages.has(file));
   if (files.length === 0 || others.length > 0) {
-    problems.push(`dist/${name}: the output has a server function, want static files only: ${others.map((file) => relative(dist, file)).join(", ") || "an empty directory"}`);
+    problems.push(`${shownSite}/dist/${name}: the output has a server function, want static files only: ${others.map((file) => relative(dist, file)).join(", ") || "an empty directory"}`);
   }
 }
 
@@ -98,7 +101,7 @@ for (const name of ["_functions", "functions", "server"]) {
 for (const file of readdirSync(dist, { recursive: true, withFileTypes: true })) {
   const path = join(file.parentPath, file.name);
   if (file.isFile() && file.name === "index.html" && !documentPages.has(path) && path !== dashboardFile) {
-    problems.push(`dist/${relative(dist, path)}: the page is at no URL of pageURL()`);
+    problems.push(`${shownSite}/dist/${relative(dist, path)}: the page is at no URL of pageURL()`);
   }
 }
 for (const path of documentPages) {
@@ -467,10 +470,10 @@ for (const entry of existsSync(docs) ? readdirSync(docs, { recursive: true, with
   for (const path of [...documentPages, dashboardFile]) {
     if (!existsSync(path)) continue;
     const first = sidebarItems(readFileSync(path, "utf8")).find((item) => !item.group);
-    if (first?.url !== decoded(dashboardURL)) problems.push(`dist/${relative(dist, path)}: the first link of the sidebar goes to ${first?.url}, want ${dashboardURL}`);
+    if (first?.url !== decoded(dashboardURL)) problems.push(`${shownSite}/dist/${relative(dist, path)}: the first link of the sidebar goes to ${first?.url}, want ${dashboardURL}`);
   }
   for (const file of readdirSync(dist, { recursive: true, withFileTypes: true })) {
-    if (file.name === "trace.json") problems.push(`dist/${relative(dist, join(file.parentPath, file.name))}: the output holds the trace`);
+    if (file.name === "trace.json") problems.push(`${shownSite}/dist/${relative(dist, join(file.parentPath, file.name))}: the output holds the trace`);
   }
   // The body ends before the footer of Starlight.
   const content = body(html ?? "").split("<footer")[0];

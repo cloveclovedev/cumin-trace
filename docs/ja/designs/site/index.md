@@ -48,7 +48,7 @@ Astro 7.4.0 と Starlight 0.42.6 に固定する (下の「バージョン」)�
 | `glob()` の `base` は、`pattern` を解決するディレクトリである。ローダーの文脈の `parseData()` は、コレクションのスキーマでデータを確かめる | Astro [Content Loader API](https://docs.astro.build/en/reference/content-loader-reference/) |
 | Astro 7 の既定の Markdown の処理系は Sätteri である。`@astrojs/markdown-satteri` の `satteri()` を `markdown.processor` に渡し、`satteri` の `defineHastPlugin` で書いたプラグインを `hastPlugins` に足せる | Astro [Markdown](https://docs.astro.build/en/guides/markdown-content/) |
 | Sätteri の構文木は remark と rehype と同じ mdast と hast で、プラグインの API だけが違う。`ctx.setProperty()`、`ctx.replaceNode()`、`ctx.parent()`、`ctx.fileURL` を使える | Sätteri [Plugin API](https://satteri.bruits.org/docs/plugin-api/) |
-| Starlight の `customCss` で CSS を、`head` でタグを足せる。`markdown.processedDirs` で、`src/content/docs/` の外のディレクトリにも Starlight の Markdown の処理をかける | Starlight [Configuration Reference](https://starlight.astro.build/reference/configuration/) |
+| Starlight の `customCss` で CSS を、`head` でタグを足せる | Starlight [Configuration Reference](https://starlight.astro.build/reference/configuration/) |
 | `base` は、開発とビルドの両方で、ページと資産の根になる | Astro [Configuration Reference](https://docs.astro.build/en/reference/configuration-reference/) |
 | Astro は Node.js `v22.22.0` 以上を求め、奇数のバージョンを対象にしない | Astro [Install and set up](https://docs.astro.build/en/install-and-setup/) |
 | 1つの言語だけのサイトは、`locales` の `root` に `label` と `lang` を書く。`root` の言語のページの URL には、言語の接頭辞が付かない。`root` が既定の言語なら `defaultLocale` は要らない。Starlight は、日本語を含む多くの言語の UI の訳を持つ | Starlight [Internationalization (i18n)](https://starlight.astro.build/guides/i18n/) |
