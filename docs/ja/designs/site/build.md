@@ -124,17 +124,18 @@
 
 ## 確かめ方
 
-`check-site` は、このリポジトリの文書のほかに、`testdata/site-cases/` の文書でも確かめる。`testdata/site-cases/check.sh` は、一時ディレクトリでテンプレートを書き出し、その文書で `check-site` を動かす。`go run ./cmd/cumin-trace site` と `npm --prefix .cumin-trace/site ci` のあとに動かす。最後に、プロダクトの `custom.css` と `config.mjs` が出力に現れること、書き出しても変わらないこと、`config.mjs` の `sidebar` でビルドが止まることを確かめる (`CTR-SITE-017`)。
+`check-site` は、このリポジトリの文書のほかに、`testdata/site-cases/` の文書でも確かめる。`testdata/site-cases/check.sh` は、一時ディレクトリでテンプレートを書き出し、その文書で `check-site` を動かす。`go run ./cmd/cumin-trace site` と `npm --prefix .cumin-trace/site ci` のあとに動かす。トップページがないときと、どのリンクもたどり着かない文書があるときに、`check-site` が失敗することも確かめる (`CTR-SITE-018`)。そのため、各文書は、トップページからリンクをたどってたどり着く。最後に、プロダクトの `custom.css` と `config.mjs` が出力に現れること、書き出しても変わらないこと、`config.mjs` の `sidebar` でビルドが止まることを確かめる (`CTR-SITE-017`)。
 
 | 文書 | 確かめること |
 |---|---|
+| `index.md` | トップページである。`##` 見出し「Other cases」のリンクが、ほかの見出しのリンクの届かない文書にたどり着く。`check.sh` は、`index.md` を一時的に消し、`check-site` が、トップページがない1行で失敗し、文書ごとの行を出さないことを確かめる (`CTR-SITE-018`) |
 | `requirements/Data Model_v2.md` | 大文字、空白、`_` のパスの要件への参照が、そのページとアンカーに行く (`CTR-SITE-003`) |
 | `trace.json` (`docs/` の外) | `check.sh` が `.cumin-trace/trace.json` に写す。ダッシュボードの木とカテゴリの名前が、決まりから手で書いた値と同じになり、要件と Issue のリンクが行き先に合う (`CTR-DASH-001`、`CTR-DASH-005`)。読んだ時刻が、ビルドの手元の時間帯と関係なく、手で書いた日本時間 (`2026-10-17 18:10:55`、`2026-1-5 5:05:03`) になる (`CTR-DASH-006`)。そのあと JSON でない `trace.json` を書き、ページが GitHub を読めなかった1文だけを表示することを確かめる (`CTR-DASH-006`) |
 | `headings/` | 受け付けるどの見出しの形でも、タイトルが1回だけ出て、本文に繰り返さない。本文がタイトルと同じ文字の見出しを ATX、setext、HTML のどれで繰り返しても、その見出しは残る (`CTR-SITE-002`) |
 | `frontmatter/` | frontmatter に `title` がある文書は、書き方が違っても、最初の見出しを本文に残す (`CTR-SITE-002`) |
 | `server/`、`functions/` | `server` や `functions` という名前の文書のディレクトリのページは、サーバの関数ではない (`CTR-SITE-008`)。`check.sh` は、そのあと `functions/` の文書を消し、`.cumin-trace/site/public/functions/` にファイルを置いて、`check-site` が失敗することも確かめる |
 | `links/` | `#`、`?`、空白を名前に持つファイルへのリンクが、そのページに行く (`CTR-SITE-010`) |
-| `sidebar/` | `docs_dir` の `index.md` のリンクの順にサイドバーが並び、置いたページとグループがリンクの文字を表示する。`docs_dir` の `index.md` の `##` 見出しが最上位のグループになり、`docs_dir` の `index.md` は、自分へリンクしても、サイドバーに出ない。`docs_dir` の `index.md` が `gamma/index.md` と `gamma/one.md` の両方にリンクすると、`gamma/one.md` は `docs_dir` の `index.md` の場所に出て、`index.md` だけになった `gamma` のグループは、そのページの項目1つになる。`##` 見出しの下のリンクが `delta/index.md` の1つだけでも、`delta` のグループが `index.md` のほかに `delta/index.md` のリンク先を持つので、見出しはグループのまま出る。`index.md` でない文書だけがリンクするページ、ほかのグループの `index.md` だけがリンクするページ、どこからもリンクしていないページが、それぞれ「残り」の決まりの場所に1回だけ出る。`check.sh` は、`sidebar()` の最初の項目を、決まりから書いた項目と比べる。`.drafts/draft.md` と `.hidden.md` があり、`docs_dir` の `index.md` が `.drafts/draft.md` にリンクしても、ビルドが通り、サイドバーに出ないことも確かめる (`CTR-SITE-011`、`CTR-SITE-015`) |
+| `sidebar/` | `docs_dir` の `index.md` のリンクの順にサイドバーが並び、置いたページとグループがリンクの文字を表示する。`docs_dir` の `index.md` の `##` 見出しが最上位のグループになり、`docs_dir` の `index.md` は、自分へリンクしても、サイドバーに出ない。`docs_dir` の `index.md` が `gamma/index.md` と `gamma/one.md` の両方にリンクすると、`gamma/one.md` は `docs_dir` の `index.md` の場所に出て、`index.md` だけになった `gamma` のグループは、そのページの項目1つになる。`##` 見出しの下のリンクが `delta/index.md` の1つだけでも、`delta` のグループが `index.md` のほかに `delta/index.md` のリンク先を持つので、見出しはグループのまま出る。`index.md` でない文書だけがリンクするページ (`alpha/three.md`、`beta/unlinked.md`) と、ほかのグループの `index.md` だけがリンクするページ (`alpha/two.md`) が、それぞれ「残り」の決まりの場所に1回だけ出る。`index.md` でない文書だけがリンクするページにも、リンクをたどってたどり着く。`check.sh` は、`beta/one.md` から `beta/unlinked.md` へのリンクを一時的に消し、`check-site` が `beta/unlinked.md` の1行だけで失敗することを確かめる (`CTR-SITE-018`)。`check.sh` は、`sidebar()` の最初の項目を、決まりから書いた項目と比べる。`.drafts/draft.md` と `.hidden.md` があり、`docs_dir` の `index.md` が `.drafts/draft.md` にリンクしても、ビルドが通り、サイドバーに出ないことも確かめる (`CTR-SITE-011`、`CTR-SITE-015`) |
 
 `?` を名前に持つファイルは、Go のモジュールに入れられないので、`check.sh` が書く。
 

@@ -39,7 +39,7 @@ cumin-trace init <prefix> [<area>]
 | `tools/plantuml/Dockerfile` | The PlantUML image of the script, with a Japanese font |
 | `.github/workflows/cumin-trace-check.yml` | The workflow `cumin-trace check`. It runs the format check on every pull request with the release binary of the same version as `init` |
 | `.github/workflows/cumin-trace-site.yml` | The example workflow `cumin-trace site`. On a push to `main` and once a day, it writes the site template with `cumin-trace site` and the progress with `cumin-trace trace > .cumin-trace/trace.json`, both with the same release binary, then builds the site. A failed trace stops the job before the build. It has read permissions only and publishes nothing: add your own last step that publishes `.cumin-trace/site/dist/`. The publish step also needs its own write permissions |
-| `.github/workflows/cumin-trace-site-check.yml` | The workflow `cumin-trace site check`. On every pull request, it writes the site template, builds the site, and checks the pages, for example for broken links. A pull request that raises the version of cumin-trace shows here whether `site/custom.css` and `site/config.mjs` still fit |
+| `.github/workflows/cumin-trace-site-check.yml` | The workflow `cumin-trace site check`. On every pull request, it writes the site template, builds the site, and checks the pages, for example for broken links. It also checks that `<docs_dir>/index.md` exists, and that a chain of links from that top page reaches each document. A pull request that raises the version of cumin-trace shows here whether `site/custom.css` and `site/config.mjs` still fit |
 
 Without an area, `init` writes `.cumin-trace.toml` with `areas = []`, and every page except the area page and its diagram. The skill still holds all ten templates. Its area template holds `<AREA>` in place of the area.
 
@@ -205,5 +205,7 @@ npm --prefix .cumin-trace/site run build          # static files in .cumin-trace
 npm --prefix .cumin-trace/site run preview        # serves .cumin-trace/site/dist/ under /cumin-trace/
 npm --prefix .cumin-trace/site run check-site     # builds, then checks the pages
 ```
+
+`check-site` prints one line for each problem and exits with 1. It fails when the top page `<docs_dir>/index.md` is missing. It also fails for each document that no chain of links from the top page reaches. A chain may pass through any document. To fix such a document, link it from a document that the top page reaches, or move it out of `docs_dir`.
 
 `go test ./...` checks that the command writes each file of `templates/site/` as it is.
