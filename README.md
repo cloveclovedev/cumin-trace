@@ -24,7 +24,7 @@ cumin-trace init <prefix> [<area>]
 | File | Content |
 |---|---|
 | `.cumin-trace.toml` | `prefix = "PC"` and `areas = ["TASK"]` |
-| `docs/ja/index.md` | The top page of the documents and of the site: links to all pages, in the order to read |
+| `docs/ja/index.md` | The top page of the documents and of the site: links to the other pages that `init` writes, in the order to read |
 | `docs/ja/requirements/index.md` | The index, with links to the other pages and a row for the area |
 | `docs/ja/requirements/overview.md` | The overview: problem, goal, measures, people, out of scope, and phases |
 | `docs/ja/requirements/technology.md` | The technology page: structure, technologies with reasons, library policy, and open choices |
