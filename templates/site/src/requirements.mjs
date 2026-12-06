@@ -520,13 +520,14 @@ export function sidebar(settings, root) {
     items.push({ slug: pageID(page) });
   }
   // collapse turns each group that holds only the page of its index.md into
-  // that page, with the label of the group.
+  // that page, with the label of the group. A group of a heading has no
+  // index.md, and stays a group.
   const collapse = (items) =>
     items.map((item) => {
       if (item.items === undefined) return item;
       item.items = collapse(item.items);
       const only = item.items.length === 1 ? item.items[0] : undefined;
-      return only !== undefined && only.slug === indexes.get(item) ? { slug: only.slug, label: item.label } : item;
+      return indexes.has(item) && only?.slug === indexes.get(item) ? { slug: only.slug, label: item.label } : item;
     });
   return collapse(top);
 }

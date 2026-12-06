@@ -165,11 +165,13 @@ rm "$trace"
 # level. The entry document is not listed, also when it links to itself. The
 # entry document places the page of gamma before the index.md of gamma does,
 # so the group of gamma holds only its index.md and shows as that page.
-want='[{"slug":"sidebar/zeta","label":"Zeta"},{"label":"Beta","items":[{"slug":"sidebar/beta"},{"slug":"sidebar/beta/one","label":"One"},{"slug":"sidebar/beta/unlinked"}]},{"label":"Alpha by its link","items":[{"slug":"sidebar/alpha"},{"slug":"sidebar/alpha/one","label":"One"},{"slug":"sidebar/alpha/three"},{"slug":"sidebar/alpha/two"}]},{"label":"Sections","items":[{"slug":"sidebar/gamma","label":"Gamma by its link"},{"slug":"sidebar/gamma/one","label":"One of gamma"}]}]'
+# The heading "One group" holds one group, of delta, and stays a group: it
+# has no index.md of its own to show as a page.
+want='[{"slug":"sidebar/zeta","label":"Zeta"},{"label":"Beta","items":[{"slug":"sidebar/beta"},{"slug":"sidebar/beta/one","label":"One"},{"slug":"sidebar/beta/unlinked"}]},{"label":"Alpha by its link","items":[{"slug":"sidebar/alpha"},{"slug":"sidebar/alpha/one","label":"One"},{"slug":"sidebar/alpha/three"},{"slug":"sidebar/alpha/two"}]},{"label":"Sections","items":[{"slug":"sidebar/gamma","label":"Gamma by its link"},{"slug":"sidebar/gamma/one","label":"One of gamma"}]},{"label":"One group","items":[{"label":"Delta","items":[{"slug":"sidebar/delta"},{"slug":"sidebar/delta/unlinked"}]}]}]'
 got=$(cd "$site" && node --input-type=module -e '
 import { readSettings, root } from "./src/settings.mjs";
 import { sidebar } from "./src/requirements.mjs";
-console.log(JSON.stringify(sidebar(readSettings(), root).slice(0, 4)));
+console.log(JSON.stringify(sidebar(readSettings(), root).slice(0, 5)));
 ')
 if [ "$got" != "$want" ]; then
   echo "the sidebar starts with $got"
