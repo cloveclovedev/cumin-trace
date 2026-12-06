@@ -79,8 +79,7 @@ func TestTheSkillGivesEachInstruction(t *testing.T) {
 		"Run `cumin-trace check` at the top of the repository.",
 		"Fix every error that the check prints.",
 		"Write the page to `<requirements_dir>/<area in lower case>/index.md`.",
-		"Add a row for the new area to the table of areas on the index, `<requirements_dir>/index.md`, and a link to the new page to the top page, `docs/ja/index.md`.",
-		"When you add a page, add a link to it to the top page",
+		"Add a row for the new area to the table of areas on the index, `<requirements_dir>/index.md`.",
 		"Replace the area of the template with the new area in every ID.",
 		"Draw the diagram of the area as `overview.puml` in the same directory. Render it to `overview.svg` in that directory.",
 	} {
@@ -107,6 +106,26 @@ func TestTheSkillGivesEachInstruction(t *testing.T) {
 	}
 	for name := range rows {
 		t.Errorf("SKILL.md names no template %s", name)
+	}
+}
+
+// CTR-TPL-005: SKILL.md does not tell the agent where to link a new page.
+// The site check finds a page that no link reaches (#223).
+func TestTheSkillDoesNotTellWhereToLinkANewPage(t *testing.T) {
+	root := t.TempDir()
+	runInit(t, root, "PC", "")
+
+	skill := readFile(t, root, SkillDir+"/SKILL.md")
+	if strings.Contains(skill, "to the top page") {
+		t.Errorf("SKILL.md tells the agent to add a link to the top page:\n%s", skill)
+	}
+	// A line that says "link" before the path of the top page names the top
+	// page as the place of a link, in any wording.
+	for _, line := range strings.Split(skill, "\n") {
+		top := strings.Index(line, "docs/ja/index.md")
+		if top >= 0 && strings.Contains(strings.ToLower(line[:top]), "link") {
+			t.Errorf("SKILL.md tells the agent to link a page from the top page: %s", line)
+		}
 	}
 }
 
