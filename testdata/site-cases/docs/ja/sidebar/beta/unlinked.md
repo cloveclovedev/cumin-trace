@@ -1,3 +1,3 @@
 # Beta unlinked
 
-No document links this page.
+No index.md links this page. Only the page of beta one links it.

@@ -2,7 +2,7 @@
 // each problem and ends with the exit code 1 when one exists.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -53,6 +53,38 @@ if (build.error || build.status !== 0) process.exit(build.status || 1);
 const after = digests();
 for (const name of new Set([...before.keys(), ...after.keys()])) {
   if (before.get(name) !== after.get(name)) problems.push(`${name}: the build changed the file`);
+}
+
+// CTR-SITE-018: the top page <docs_dir>/index.md exists, and a chain of links
+// from the top page reaches each document. A chain passes through any
+// document, also one that is no index.md. A link counts when it goes to the
+// page of a document. A document of a dot path has no page and needs no link.
+// The walk compares the real paths, so that a link that differs from the file
+// name only in case reaches the file on a file system that ignores case.
+const topPage = join(docs, "index.md");
+if (!existsSync(topPage) || !statSync(topPage).isFile()) {
+  problems.push(`${relative(root, topPage)}: no top page, want the top page of the documents`);
+} else {
+  const real = (file) => realpathSync.native(file);
+  const reached = new Set([real(topPage)]);
+  const queue = [topPage];
+  while (queue.length > 0) {
+    const file = queue.shift();
+    for (const link of sourceLinks(readFileSync(file, "utf8"))) {
+      const target = linkTarget(settings, root, file, link.href);
+      if (target.kind !== "page" || reached.has(real(target.file))) continue;
+      reached.add(real(target.file));
+      queue.push(target.file);
+    }
+  }
+  const files = readdirSync(docs, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+    .map((entry) => join(entry.parentPath, entry.name))
+    .filter((file) => !dotPath(relative(docs, file)))
+    .sort();
+  for (const file of files) {
+    if (!reached.has(real(file))) problems.push(`${relative(root, file)}: no chain of links from the top page reaches the document`);
+  }
 }
 
 // pageFile returns the path of the output page of a URL under base.
@@ -155,7 +187,7 @@ for (const path of documentPages) {
   }
   // The first item of the top level is the dashboard link, checked above.
   firsts.shift();
-  if (existsSync(entry)) {
+  if (existsSync(entry) && statSync(entry).isFile()) {
     const linked = [];
     for (const link of sourceLinks(readFileSync(entry, "utf8"))) {
       const target = linkTarget(settings, root, entry, link.href);
