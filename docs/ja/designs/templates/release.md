@@ -111,7 +111,7 @@ runs:
     - name: Install cumin-trace
       shell: bash
       env:
-        VERSION: v0.1.3
+        VERSION: v0.1.4
       run: |
         case "$RUNNER_OS/$RUNNER_ARCH" in
           Linux/X64) file=cumin-trace-linux-amd64 ;;
@@ -328,8 +328,8 @@ jobs:
 
 手元の実行 (Go 1.27.2、macOS): workflow の「Build the binaries」と同じ `for` の文で、4つのバイナリをビルドできた。`sha256sum` で `checksums.txt` を作り、`grep ' cumin-trace-linux-amd64$' checksums.txt | sha256sum --check -` が `cumin-trace-linux-amd64: OK` を出した。
 
+GitHub のランナーの上の実行 (2026-12-06): v0.1.3 の Action を使うプロダクトの Pull Request で、check とサイトの検査の workflow が通った。公開リポジトリ (cumin-works、press-start) と、同じ組織の非公開リポジトリ (p-switch) で通った。Action は、特定の tag のファイルを取る URL (`releases/download/v0.1.3/<file>`) からバイナリと `checksums.txt` を取れた。公式のページは `releases/latest/download/` の形だけを書いている。
+
 未確認 (自分の推論):
 
-- GitHub のランナーの上での Action の動き。v0.1.3 のリリースのあとに、プロダクトの workflow で確かめる。
 - ほかのアカウントの非公開リポジトリからの Action の利用。公式の説明では、公開リポジトリの Action は使える。
-- 特定の tag のファイルを取る URL (`releases/download/<tag>/<file>`)。公式のページは `releases/latest/download/` の形だけを書いている。手元では v0.1.2 で取れた (上)。
