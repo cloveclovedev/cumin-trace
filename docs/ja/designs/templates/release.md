@@ -90,13 +90,13 @@ jobs:
 
 1 を忘れると、3 が最初の step で止まり、リリースはできない。`action.yml` を直してから tag を打ち直す。
 
-1 から 3 が終わるまで、`main` の Action と新しい tag の Action は、まだないリリースを取りに行って失敗する (404)。tag や SHA が「同じバイナリを入れる」のは、リリースを公開した tag のコミットだけである。3 がリリースを公開する前に失敗したら、更新の bot がその tag を提案する前に、tag を消す。直してから、同じバージョンで 1 から打ち直す。
+1 から 3 が終わるまで、`main` の Action と新しい tag の Action は、まだないリリースを取りに行って失敗する (404)。tag や SHA が「同じバイナリを入れる」のは、リリースを公開した tag のコミットだけである。3 がリリースを公開する前に失敗したら、更新の bot がその tag を提案する前に、tag を消す。そのバージョンのドラフトのリリースが残っていれば、それも消す (`gh release list` に `Draft` と出る)。直してから、同じバージョンで 1 から打ち直す。
 
 このリポジトリは Immutable releases を有効にしている。公開したリリースの tag は動かせず、消せない。添付したファイルも変えられない。リリースを消しても、同じ tag 名はもう使えない。公開したあとで問題に気づいたら、直して次のパッチバージョンを出す。
 
-- 理由: Action の利用者は tag で Action を参照する。公開した tag が別のコミットを指すと、利用者の workflow が、利用者の変更なしに別のコードを動かす。Immutable releases なら、管理者でも tag を付け替えられない。tag のルールセットは tag の更新と削除を止めるが、管理者は bypass できる。
-- `gh release create` は、ファイルを付けるとき、ドラフトで作ってファイルを載せ終えてから公開する。公開のあとにファイルを足さないので、Immutable releases でも動く。載せるのに失敗したら、ドラフトを消す。
-- Immutable releases を有効にする前のリリース (v0.1.4 まで) は、Immutable にならない。
+- 理由: Action の利用者は tag で Action を参照する。公開した tag が別のコミットを指すと、利用者の workflow が、利用者の変更なしに別のコードを動かす。Immutable releases なら、管理者でも tag を付け替えられない。このリポジトリの tag のルールセット (`cumin-tags`) も tag の作成、更新、削除を止めるが、bypass の一覧に管理者のロールがあるので、管理者は付け替えられる。
+- `gh release create` は、ファイルを付けるとき、ドラフトで作ってファイルを載せ終えてから公開する。公開のあとにファイルを足さないので、Immutable releases でも動く (下の「未確認」)。載せるのに失敗したとき、`gh` はドラフトを消す。job が途中で止まると (`timeout-minutes` や手での取り消し)、ドラフトは残る。
+- Immutable releases を有効にする前のリリース (v0.1.4 まで) は、Immutable にならない (2026-12-06 に `gh release view v0.1.4 --json isImmutable` が `false` を返した)。これらの tag は、tag のルールセットだけが守る。v0.1.5 からは Immutable になるので、利用者を新しいバージョンに上げれば守りが揃う。
 
 ## Action
 
@@ -318,7 +318,7 @@ jobs:
 
 - <https://cli.github.com/manual/gh_release_create>: `gh release create [<tag>] [<filename>... | <pattern>...]`。`--verify-tag` は、リモートにタグがなければ止める。`--generate-notes` は、タイトルとノートを自動で作る。
 - <https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases> (2026-12-06 に読んだ): 「Immutable releases are releases where the assets and associated Git tag cannot be changed after publication.」tag は動かせず、リリースがある間は消せない。リリースを消せば tag も消せるが、同じ tag 名は使えない。
-- <https://github.com/cli/cli/blob/trunk/pkg/cmd/release/create/create.go> (2026-12-06 に読んだ): ファイルを付けてドラフトでないリリースを作るとき、`draftWhileUploading` でドラフトとして作り、ファイルを載せ終えてから公開する。載せるのに失敗したら、ドラフトを消す。
+- <https://github.com/cli/cli/blob/v2.106.1/pkg/cmd/release/create/create.go> (v2.106.1、2026-12-06 に読んだ。ランナーの `gh` のバージョンは確かめていない): ファイルを付けてドラフトでないリリースを作るとき、`draftWhileUploading` でドラフトとして作り、ファイルを載せ終えてから公開する。載せるのに失敗したら、ドラフトを消す。
 - <https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/using-github-cli-in-workflows>: GitHub CLI は GitHub のランナーに最初から入っている。step ごとに `GH_TOKEN` を設定する。
 - <https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax> (2026-12-02 に読んだ): メタデータのファイル名は `action.yml` か `action.yaml`。composite の `runs.steps[*].shell` は「Required if `run` is set.」、`runs.steps[*].env` はその step だけの環境変数である。「Using the commit SHA of a released action version is the safest for stability and security.」
 - <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands> (2026-12-02 に読んだ): `GITHUB_PATH` に足したディレクトリは、ジョブの後続の step で使え、足した step の中では使えない。
@@ -336,5 +336,9 @@ jobs:
 
 手元の実行 (Go 1.27.2、macOS): workflow の「Build the binaries」と同じ `for` の文で、4つのバイナリをビルドできた。`sha256sum` で `checksums.txt` を作り、`grep ' cumin-trace-linux-amd64$' checksums.txt | sha256sum --check -` が `cumin-trace-linux-amd64: OK` を出した。
 
-GitHub のランナーの上の実行 (2026-12-06): v0.1.3 の Action を使うプロダクトの Pull Request で、check とサイトの検査の workflow が通った。公開リポジトリ (cumin-works、press-start) と、同じ組織の非公開リポジトリ (p-switch) で通った。v0.1.4 の Action は、ほかのアカウントの非公開リポジトリ (places) でも、check、サイトの検査、`main` のサイトの workflow で通った。Action は、特定の tag のファイルを取る URL (`releases/download/v0.1.3/<file>`) からバイナリと `checksums.txt` を取れた。公式のページは `releases/latest/download/` の形だけを書いている。
+GitHub のランナーの上の実行 (2026-12-06): v0.1.3 の Action を使うプロダクトの Pull Request で、check とサイトの検査の workflow が通った。公開リポジトリ (cumin-works、press-start) と、同じ組織の非公開リポジトリで通った。v0.1.4 の Action は、ほかのアカウントの非公開リポジトリでも、check、サイトの検査、`main` のサイトの workflow で通った。Action は、特定の tag のファイルを取る URL (`releases/download/v0.1.3/<file>`) からバイナリと `checksums.txt` を取れた。公式のページは `releases/latest/download/` の形だけを書いている。
+
+未確認 (自分の推論):
+
+- Immutable releases を有効にしたあとの `release.yml` の実行。`gh` のソースからは動くと読めるが、有効にしたあとのリリースはまだない。次のリリースで確かめる。
 
