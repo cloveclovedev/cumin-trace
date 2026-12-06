@@ -55,6 +55,35 @@ for (const name of new Set([...before.keys(), ...after.keys()])) {
   if (before.get(name) !== after.get(name)) problems.push(`${name}: the build changed the file`);
 }
 
+// CTR-SITE-018: the top page <docs_dir>/index.md exists, and a chain of links
+// from the top page reaches each document. A chain passes through any
+// document, also one that is no index.md. A link counts when it goes to the
+// page of a document. A document of a dot path has no page and needs no link.
+const topPage = join(docs, "index.md");
+if (!existsSync(topPage)) {
+  problems.push(`${relative(root, topPage)}: no top page, want the top page of the documents`);
+} else {
+  const reached = new Set([topPage]);
+  const queue = [topPage];
+  while (queue.length > 0) {
+    const file = queue.shift();
+    for (const link of sourceLinks(readFileSync(file, "utf8"))) {
+      const target = linkTarget(settings, root, file, link.href);
+      if (target.kind !== "page" || reached.has(target.file)) continue;
+      reached.add(target.file);
+      queue.push(target.file);
+    }
+  }
+  const files = readdirSync(docs, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+    .map((entry) => join(entry.parentPath, entry.name))
+    .filter((file) => !dotPath(relative(docs, file)))
+    .sort();
+  for (const file of files) {
+    if (!reached.has(file)) problems.push(`${relative(root, file)}: no chain of links from the top page reaches the document`);
+  }
+}
+
 // pageFile returns the path of the output page of a URL under base.
 function pageFile(url) {
   return join(dist, url.slice(settings.base.length), "index.html");

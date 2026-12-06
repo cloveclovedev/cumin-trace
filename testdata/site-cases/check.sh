@@ -6,7 +6,8 @@
 # title and the first heading), CTR-SITE-003 (the links to requirements),
 # CTR-SITE-008 (static files only), CTR-SITE-010 (the links between
 # documents), CTR-SITE-011 (the sidebar), CTR-SITE-012 (the UI language and the URLs), CTR-SITE-013 (the copy is no git repository, so the prefix
-# names the site), and CTR-SITE-016 (the box of the 検証 lines). With the trace of trace.json, they prove CTR-DASH-001
+# names the site), CTR-SITE-016 (the box of the 検証 lines), and CTR-SITE-018
+# (the top page, and a chain of links to each document). With the trace of trace.json, they prove CTR-DASH-001
 # (the requirements by category), CTR-DASH-005 (the links), CTR-DASH-006 (the
 # read time, or only the failed read), and CTR-DASH-009 (the discrepancies).
 set -eu
@@ -196,6 +197,39 @@ case "$all" in
   ;;
 esac
 echo "the sidebar lists no document of a dot path, as wanted"
+# CTR-SITE-018: check-site above passes, and only sidebar/beta/one.md, which is
+# no index.md, links sidebar/beta/unlinked.md. With no such link, no chain of
+# links from the top page reaches the document, and the check fails with one
+# line for it.
+one="$work/docs/ja/sidebar/beta/one.md"
+cp "$one" "$work/one.md"
+printf '# Beta one\n\nThe index.md of the group links this page.\n' > "$one"
+if npm --prefix "$site" run check-site -- --site-name "$prefix" > "$work/out.txt" 2>&1; then
+  echo "check-site passed with a document that no link reaches"
+  exit 1
+fi
+if [ "$(grep -c 'no chain of links from the top page reaches the document$' "$work/out.txt")" != 1 ] ||
+  ! grep -q '^docs/ja/sidebar/beta/unlinked.md: no chain of links from the top page reaches the document$' "$work/out.txt"; then
+  cat "$work/out.txt"
+  echo "check-site did not fail with one line for the document that no link reaches"
+  exit 1
+fi
+mv "$work/one.md" "$one"
+echo "check-site failed for the document that no link reaches, as wanted"
+# CTR-SITE-018: with no top page, the check fails with one line that names the
+# top page, and with no line for each document.
+mv "$work/docs/ja/index.md" "$work/index.md"
+if npm --prefix "$site" run check-site -- --site-name "$prefix" > "$work/out.txt" 2>&1; then
+  echo "check-site passed with no top page"
+  exit 1
+fi
+if ! grep -q '^docs/ja/index.md: no top page' "$work/out.txt" || grep -q 'no chain of links from the top page' "$work/out.txt"; then
+  cat "$work/out.txt"
+  echo "check-site did not fail with one line for the missing top page"
+  exit 1
+fi
+mv "$work/index.md" "$work/docs/ja/index.md"
+echo "check-site failed for the missing top page, as wanted"
 # CTR-SITE-008: a functions/ directory in the output that holds no page of a
 # document fails the check.
 rm -r "$work/docs/ja/functions"
