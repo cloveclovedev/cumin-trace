@@ -2,7 +2,7 @@
 // each problem and ends with the exit code 1 when one exists.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -59,18 +59,21 @@ for (const name of new Set([...before.keys(), ...after.keys()])) {
 // from the top page reaches each document. A chain passes through any
 // document, also one that is no index.md. A link counts when it goes to the
 // page of a document. A document of a dot path has no page and needs no link.
+// The walk compares the real paths, so that a link that differs from the file
+// name only in case reaches the file on a file system that ignores case.
 const topPage = join(docs, "index.md");
-if (!existsSync(topPage)) {
+if (!existsSync(topPage) || !statSync(topPage).isFile()) {
   problems.push(`${relative(root, topPage)}: no top page, want the top page of the documents`);
 } else {
-  const reached = new Set([topPage]);
+  const real = (file) => realpathSync.native(file);
+  const reached = new Set([real(topPage)]);
   const queue = [topPage];
   while (queue.length > 0) {
     const file = queue.shift();
     for (const link of sourceLinks(readFileSync(file, "utf8"))) {
       const target = linkTarget(settings, root, file, link.href);
-      if (target.kind !== "page" || reached.has(target.file)) continue;
-      reached.add(target.file);
+      if (target.kind !== "page" || reached.has(real(target.file))) continue;
+      reached.add(real(target.file));
       queue.push(target.file);
     }
   }
@@ -80,7 +83,7 @@ if (!existsSync(topPage)) {
     .filter((file) => !dotPath(relative(docs, file)))
     .sort();
   for (const file of files) {
-    if (!reached.has(file)) problems.push(`${relative(root, file)}: no chain of links from the top page reaches the document`);
+    if (!reached.has(real(file))) problems.push(`${relative(root, file)}: no chain of links from the top page reaches the document`);
   }
 }
 
@@ -184,7 +187,7 @@ for (const path of documentPages) {
   }
   // The first item of the top level is the dashboard link, checked above.
   firsts.shift();
-  if (existsSync(entry)) {
+  if (existsSync(entry) && statSync(entry).isFile()) {
     const linked = [];
     for (const link of sourceLinks(readFileSync(entry, "utf8"))) {
       const target = linkTarget(settings, root, entry, link.href);

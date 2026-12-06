@@ -217,7 +217,8 @@ fi
 mv "$work/one.md" "$one"
 echo "check-site failed for the document that no link reaches, as wanted"
 # CTR-SITE-018: with no top page, the check fails with one line that names the
-# top page, and with no line for each document.
+# top page, and with no line for each document. A directory in place of the
+# top page is no top page.
 mv "$work/docs/ja/index.md" "$work/index.md"
 if npm --prefix "$site" run check-site -- --site-name "$prefix" > "$work/out.txt" 2>&1; then
   echo "check-site passed with no top page"
@@ -228,8 +229,19 @@ if ! grep -q '^docs/ja/index.md: no top page' "$work/out.txt" || grep -q 'no cha
   echo "check-site did not fail with one line for the missing top page"
   exit 1
 fi
+mkdir "$work/docs/ja/index.md"
+if npm --prefix "$site" run check-site -- --site-name "$prefix" > "$work/out.txt" 2>&1; then
+  echo "check-site passed with a directory in place of the top page"
+  exit 1
+fi
+if ! grep -q '^docs/ja/index.md: no top page' "$work/out.txt" || grep -q 'no chain of links from the top page' "$work/out.txt"; then
+  cat "$work/out.txt"
+  echo "check-site did not fail with one line for a directory in place of the top page"
+  exit 1
+fi
+rmdir "$work/docs/ja/index.md"
 mv "$work/index.md" "$work/docs/ja/index.md"
-echo "check-site failed for the missing top page, as wanted"
+echo "check-site failed for the missing top page, also with a directory in its place, as wanted"
 # CTR-SITE-008: a functions/ directory in the output that holds no page of a
 # document fails the check.
 rm -r "$work/docs/ja/functions"
