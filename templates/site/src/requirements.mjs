@@ -520,8 +520,8 @@ export function sidebar(settings, root) {
     items.push({ slug: pageID(page) });
   }
   // collapse turns each group that holds only the page of its index.md into
-  // that page, with the label of the group. A group of a heading has no
-  // index.md, and stays a group.
+  // that page, with the label of the group. A group without an index.md, of
+  // a heading or of a directory with no index.md, stays a group.
   const collapse = (items) =>
     items.map((item) => {
       if (item.items === undefined) return item;

@@ -20,6 +20,6 @@ The links below this heading make a group of the top level.
 
 ## One group
 
-The only link below this heading goes to a group that holds more than its index.md.
+The only link below this heading goes to a group that holds more than its index.md, through the links of that index.md.
 
 - [Delta](sidebar/delta/index.md)

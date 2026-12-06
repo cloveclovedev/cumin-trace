@@ -166,8 +166,9 @@ rm "$trace"
 # entry document places the page of gamma before the index.md of gamma does,
 # so the group of gamma holds only its index.md and shows as that page.
 # The heading "One group" holds one group, of delta, and stays a group: it
-# has no index.md of its own to show as a page.
-want='[{"slug":"sidebar/zeta","label":"Zeta"},{"label":"Beta","items":[{"slug":"sidebar/beta"},{"slug":"sidebar/beta/one","label":"One"},{"slug":"sidebar/beta/unlinked"}]},{"label":"Alpha by its link","items":[{"slug":"sidebar/alpha"},{"slug":"sidebar/alpha/one","label":"One"},{"slug":"sidebar/alpha/three"},{"slug":"sidebar/alpha/two"}]},{"label":"Sections","items":[{"slug":"sidebar/gamma","label":"Gamma by its link"},{"slug":"sidebar/gamma/one","label":"One of gamma"}]},{"label":"One group","items":[{"label":"Delta","items":[{"slug":"sidebar/delta"},{"slug":"sidebar/delta/unlinked"}]}]}]'
+# has no index.md of its own to show as a page. The group of delta holds its
+# index.md and the page that the index.md links to.
+want='[{"slug":"sidebar/zeta","label":"Zeta"},{"label":"Beta","items":[{"slug":"sidebar/beta"},{"slug":"sidebar/beta/one","label":"One"},{"slug":"sidebar/beta/unlinked"}]},{"label":"Alpha by its link","items":[{"slug":"sidebar/alpha"},{"slug":"sidebar/alpha/one","label":"One"},{"slug":"sidebar/alpha/three"},{"slug":"sidebar/alpha/two"}]},{"label":"Sections","items":[{"slug":"sidebar/gamma","label":"Gamma by its link"},{"slug":"sidebar/gamma/one","label":"One of gamma"}]},{"label":"One group","items":[{"label":"Delta","items":[{"slug":"sidebar/delta"},{"slug":"sidebar/delta/one","label":"One"}]}]}]'
 got=$(cd "$site" && node --input-type=module -e '
 import { readSettings, root } from "./src/settings.mjs";
 import { sidebar } from "./src/requirements.mjs";
