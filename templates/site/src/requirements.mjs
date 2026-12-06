@@ -436,7 +436,6 @@ export function linkTarget(settings, root, file, href) {
 export function sidebar(settings, root) {
   const docs = join(root, settings.docsDir);
   const path = (file) => relative(docs, file).split(sep).join("/");
-  const pages = markdownFiles(docs).map(path).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const placed = new Set();
   const indexes = new Map();
   const top = [];
@@ -485,9 +484,9 @@ export function sidebar(settings, root) {
       fill(place(file, sourceLinks(readFileSync(file, "utf8")), dir, item.items));
     }
   };
-  if (pages.includes("index.md")) {
+  const file = join(docs, "index.md");
+  if (existsSync(file) && statSync(file).isFile()) {
     placed.add("index.md");
-    const file = join(docs, "index.md");
     const found = [];
     for (const section of sections(readFileSync(file, "utf8"))) {
       const items = section.label === undefined ? top : [];
