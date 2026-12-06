@@ -206,6 +206,6 @@ npm --prefix .cumin-trace/site run preview        # serves .cumin-trace/site/dis
 npm --prefix .cumin-trace/site run check-site     # builds, then checks the pages
 ```
 
-`check-site` prints one line for each problem and exits with 1. It fails when the top page `<docs_dir>/index.md` is missing. It also fails for each document that no chain of links from the top page reaches. A chain may pass through any document. To fix such a document, link it from a document that the top page reaches, or move it out of `docs_dir`.
+`check-site` prints one line for each problem and exits with 1. It fails when the top page `<docs_dir>/index.md` is missing. It also fails for each document that no chain of links from the top page reaches. A chain may pass through any document. Only an inline Markdown link to a document under `docs_dir` counts, for example `[Guide](guide.md)`. A reference link (`[Guide][g]`) and a requirement ID do not count. To fix such a document, link it from a document that the top page reaches, or move it out of `docs_dir`.
 
 `go test ./...` checks that the command writes each file of `templates/site/` as it is.
