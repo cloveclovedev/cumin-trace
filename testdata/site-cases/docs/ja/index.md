@@ -17,3 +17,9 @@ The links below this heading make a group of the top level.
 - [Gamma by its link](sidebar/gamma/index.md)
 - [One of gamma](sidebar/gamma/one.md)
 - [`Cases`](index.md)
+
+## One group
+
+The only link below this heading goes to a group that holds more than its index.md, through the links of that index.md.
+
+- [Delta](sidebar/delta/index.md)
