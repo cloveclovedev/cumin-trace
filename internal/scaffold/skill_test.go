@@ -119,6 +119,14 @@ func TestTheSkillDoesNotTellWhereToLinkANewPage(t *testing.T) {
 	if strings.Contains(skill, "to the top page") {
 		t.Errorf("SKILL.md tells the agent to add a link to the top page:\n%s", skill)
 	}
+	// A line that says "link" before the path of the top page names the top
+	// page as the place of a link, in any wording.
+	for _, line := range strings.Split(skill, "\n") {
+		top := strings.Index(line, "docs/ja/index.md")
+		if top >= 0 && strings.Contains(strings.ToLower(line[:top]), "link") {
+			t.Errorf("SKILL.md tells the agent to link a page from the top page: %s", line)
+		}
+	}
 }
 
 // CTR-TPL-008: the main page of a design document has the headings 要件, 全体像,
