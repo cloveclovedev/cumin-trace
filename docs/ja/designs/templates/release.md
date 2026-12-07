@@ -92,10 +92,10 @@ jobs:
 
 1 から 3 が終わるまで、`main` の Action と新しい tag の Action は、まだないリリースを取りに行って失敗する (404)。tag や SHA が「同じバイナリを入れる」のは、リリースを公開した tag のコミットだけである。3 がリリースを公開する前に失敗したら、更新の bot がその tag を提案する前に、tag を消す。そのバージョンのドラフトのリリースが残っていれば、それも消す (`gh release list` に `Draft` と出る)。直してから、同じバージョンで 1 から打ち直す。
 
-このリポジトリは Immutable releases を有効にしている。公開したリリースの tag は動かせず、消せない。添付したファイルも変えられない。リリースを消しても、同じ tag 名はもう使えない。公開したあとで問題に気づいたら、直して次のパッチバージョンを出す。
+このリポジトリは Immutable releases を有効にしている。公開したリリースの tag は動かせず、消せない。添付したファイルも変えられない。リリースを消しても、同じ tag 名はもう使えない。公開したあとで tag かファイルに問題を見つけたら、直して次のパッチバージョンを出す。リリースのタイトルとノートは、公開のあとも `gh release edit` で直せる。
 
 - 理由: Action の利用者は tag で Action を参照する。公開した tag が別のコミットを指すと、利用者の workflow が、利用者の変更なしに別のコードを動かす。Immutable releases なら、管理者でも tag を付け替えられない。このリポジトリの tag のルールセット (`cumin-tags`) も tag の作成、更新、削除を止めるが、bypass の一覧に管理者のロールがあるので、管理者は付け替えられる。
-- `gh release create` は、ファイルを付けるとき、ドラフトで作ってファイルを載せ終えてから公開する。公開のあとにファイルを足さないので、Immutable releases でも動く (下の「確かめたこと」の v0.1.5 のリリース)。載せるのに失敗したとき、`gh` はドラフトを消す。job が途中で止まると (`timeout-minutes` や手での取り消し)、ドラフトは残る。
+- `gh release create` は、ファイルを付けるとき、ドラフトで作ってファイルを載せ終えてから公開する。公開のあとにファイルを足さないので、Immutable releases でも動く (下の「確かめたこと」の `gh` のソース)。v0.1.5 のリリースで、Immutable releases を有効にしたあとも `release.yml` が通ることを確かめた。載せるのに失敗したとき、`gh` はドラフトを消す。job が途中で止まると (`timeout-minutes` や手での取り消し)、ドラフトは残る。
 - Immutable releases を有効にする前のリリース (v0.1.4 まで) は、Immutable にならない (2026-12-06 に `gh release view v0.1.4 --json isImmutable` が `false` を返した)。これらの tag は、tag のルールセットだけが守る。v0.1.5 からは Immutable である (2026-12-07 に `gh release view v0.1.5 --json isImmutable` が `true` を返した)。利用者を v0.1.5 以降に上げれば守りが揃う。
 
 ## Action
@@ -318,7 +318,7 @@ jobs:
 
 - <https://cli.github.com/manual/gh_release_create>: `gh release create [<tag>] [<filename>... | <pattern>...]`。`--verify-tag` は、リモートにタグがなければ止める。`--generate-notes` は、タイトルとノートを自動で作る。
 - <https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases> (2026-12-06 に読んだ): 「Immutable releases are releases where the assets and associated Git tag cannot be changed after publication.」tag は動かせず、リリースがある間は消せない。リリースを消せば tag も消せるが、同じ tag 名は使えない。
-- <https://github.com/cli/cli/blob/v2.106.1/pkg/cmd/release/create/create.go> (v2.106.1、2026-12-06 に読んだ。ランナーの `gh` のバージョンは確かめていない): ファイルを付けてドラフトでないリリースを作るとき、`draftWhileUploading` でドラフトとして作り、ファイルを載せ終えてから公開する。載せるのに失敗したら、ドラフトを消す。
+- <https://github.com/cli/cli/blob/v2.106.1/pkg/cmd/release/create/create.go> (v2.106.1、2026-12-06 に読んだ。v0.1.5 を公開したランナーの `gh` は 2.106.0 で、このファイルは v2.106.1 と同じである。ランナーのイメージ `ubuntu26/20261129.15` の Readme で 2026-12-07 に確かめた): ファイルを付けてドラフトでないリリースを作るとき、`draftWhileUploading` でドラフトとして作り、ファイルを載せ終えてから公開する。載せるのに失敗したら、ドラフトを消す。
 - <https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/using-github-cli-in-workflows>: GitHub CLI は GitHub のランナーに最初から入っている。step ごとに `GH_TOKEN` を設定する。
 - <https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax> (2026-12-02 に読んだ): メタデータのファイル名は `action.yml` か `action.yaml`。composite の `runs.steps[*].shell` は「Required if `run` is set.」、`runs.steps[*].env` はその step だけの環境変数である。「Using the commit SHA of a released action version is the safest for stability and security.」
 - <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands> (2026-12-02 に読んだ): `GITHUB_PATH` に足したディレクトリは、ジョブの後続の step で使え、足した step の中では使えない。
