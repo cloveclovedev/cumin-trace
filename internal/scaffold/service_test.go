@@ -257,6 +257,20 @@ func TestTheTopPageLinksToEveryPage(t *testing.T) {
 	}
 }
 
+// CTR-TPL-001, CTR-TPL-005: the top page and its template in the skill do not
+// tell the writer to add a link to the top page for each new document. No
+// requirement asks for that instruction.
+func TestTheTopPageDoesNotTellWhereToLinkANewDocument(t *testing.T) {
+	root := t.TempDir()
+	runInit(t, root, "PC", "")
+
+	for _, path := range []string{TopPage, SkillDir + "/templates/top.md"} {
+		if page := readFile(t, root, path); strings.Contains(page, "ここにリンクを足す") {
+			t.Errorf("%s tells the writer to add a link to the top page:\n%s", path, page)
+		}
+	}
+}
+
 // CTR-TPL-001: the index links to the overview, the technology page,
 // the glossary, the backlog, and the source code structure, as
 // docs/ja/designs/templates/files.md says.
