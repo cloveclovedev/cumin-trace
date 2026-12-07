@@ -87,13 +87,13 @@ jobs:
 1. `action.yml` の `VERSION` を新しいバージョンにする Pull Request をマージする。
 2. そのコミットに tag (`vX.Y.Z`) を打って push する。
 3. `release.yml` が、バージョンを確かめ、テストを通し、バイナリを載せる。
-4. 破壊的変更 (タイトルに `!` の付いた Pull Request) を含むときは、生成されたノートの先頭に、何が壊れるかと直し方を足す (`gh release edit vX.Y.Z --notes-file <file>`)。その Pull Request の説明に「Release notes」の節があれば、文はそこから取る。
-
-- 4 の理由: `--generate-notes` は Pull Request のタイトルを並べるだけで、プロダクトで何が失敗し、どう直すかを書かない。ノートはファイルに持たないので、公開のあとに Maintainer が足す。ノートは Immutable releases でも書き換えられる (下の「確かめたこと」)。
+4. 破壊的変更を含むときは、生成されたノートの先頭に、何が壊れるかと直し方を足す。破壊的変更の Pull Request は、タイトルに `!` を付け (`feat(site)!: ...`)、説明に「Release notes」の節を書く。ノートの文は、その節から取る。`gh release edit vX.Y.Z --notes-file <file>` はノートの全体を置き換えるので、ファイルには、足す文のあとに今のノート (`gh release view vX.Y.Z --json body --jq .body`) を続ける。
 
 1 を忘れると、3 が最初の step で止まり、リリースはできない。`action.yml` を直してから tag を打ち直す。
 
 1 から 3 が終わるまで、`main` の Action と新しい tag の Action は、まだないリリースを取りに行って失敗する (404)。tag や SHA が「同じバイナリを入れる」のは、リリースを公開した tag のコミットだけである。3 がリリースを公開する前に失敗したら、更新の bot がその tag を提案する前に、tag を消す。そのバージョンのドラフトのリリースが残っていれば、それも消す (`gh release list` に `Draft` と出る)。直してから、同じバージョンで 1 から打ち直す。
+
+4 は、`--generate-notes` が Pull Request のタイトルを並べるだけで、プロダクトで何が失敗し、どう直すかを書かないためである。ノートはリポジトリに持たないので、公開のあとに Maintainer が足す。ノートは Immutable releases でも書き換えられる (下の「確かめたこと」)。公開から 4 までの間は、ノートに破壊的変更の説明がない。この間に更新の bot が Pull Request を作ると、その説明にも載らない。4 は公開のすぐあとに行う。
 
 このリポジトリは Immutable releases を有効にしている。公開したリリースの tag は動かせず、消せない。添付したファイルも変えられない。リリースを消しても、同じ tag 名はもう使えない。公開したあとで tag かファイルに問題を見つけたら、直して次のパッチバージョンを出す。リリースのタイトルとノートは、公開のあとも `gh release edit` で直せる。
 
