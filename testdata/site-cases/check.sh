@@ -160,23 +160,27 @@ fi
 echo "the dashboard shows only the failed read with a trace.json that is no JSON, as wanted"
 rm "$trace"
 # CTR-SITE-011, CTR-SITE-015: the sidebar follows the links of the entry
-# document, and the pages that no index.md places go to the end of their
-# deepest group, in path order. A placed page or group shows the text of its
-# link. The "##" heading of the entry document makes a group of the top
-# level. The entry document is not listed, also when it links to itself. The
-# entry document places the page of gamma before the index.md of gamma does,
-# so the group of gamma holds only its index.md and shows as that page.
+# document and of each linked index.md to the documents below its directory.
+# The sidebar lists no page that this walk does not reach: alpha/three.md,
+# which only zeta.md (no index.md) links; alpha/four.md, which only
+# alpha/three.md (outside the sidebar) links; alpha/two.md, which only the
+# index.md of beta (another directory) links; and beta/unlinked.md, which
+# only beta/one.md (no index.md) links. check-site above passes on them. A placed page or group shows the text
+# of its link. The "##" heading of the entry document makes a group of the
+# top level. The entry document is not listed, also when it links to itself.
+# The entry document places the page of gamma before the index.md of gamma
+# does, so the group of gamma holds only its index.md and shows as that page.
 # The heading "One group" holds one group, of delta, and stays a group: it
 # has no index.md of its own to show as a page. The group of delta holds its
 # index.md and the page that the index.md links to.
-want='[{"slug":"sidebar/zeta","label":"Zeta"},{"label":"Beta","items":[{"slug":"sidebar/beta"},{"slug":"sidebar/beta/one","label":"One"},{"slug":"sidebar/beta/unlinked"}]},{"label":"Alpha by its link","items":[{"slug":"sidebar/alpha"},{"slug":"sidebar/alpha/one","label":"One"},{"slug":"sidebar/alpha/three"},{"slug":"sidebar/alpha/two"}]},{"label":"Sections","items":[{"slug":"sidebar/gamma","label":"Gamma by its link"},{"slug":"sidebar/gamma/one","label":"One of gamma"}]},{"label":"One group","items":[{"label":"Delta","items":[{"slug":"sidebar/delta"},{"slug":"sidebar/delta/one","label":"One"}]}]}]'
+want='[{"slug":"sidebar/zeta","label":"Zeta"},{"label":"Beta","items":[{"slug":"sidebar/beta"},{"slug":"sidebar/beta/one","label":"One"}]},{"label":"Alpha by its link","items":[{"slug":"sidebar/alpha"},{"slug":"sidebar/alpha/one","label":"One"}]},{"label":"Sections","items":[{"slug":"sidebar/gamma","label":"Gamma by its link"},{"slug":"sidebar/gamma/one","label":"One of gamma"}]},{"label":"One group","items":[{"label":"Delta","items":[{"slug":"sidebar/delta"},{"slug":"sidebar/delta/one","label":"One"}]}]},{"label":"Other cases","items":[{"slug":"requirements","label":"Requirements"},{"slug":"requirements/data-model_v2","label":"Data model"},{"label":"Links","items":[{"slug":"links"},{"slug":"links/c-","label":"A file with a number sign"},{"slug":"links/what-","label":"A file with a question mark"},{"slug":"links/a-b","label":"A file with a space"}]},{"slug":"server","label":"Server"},{"slug":"functions","label":"Functions"},{"slug":"frontmatter/blank-line","label":"Frontmatter: blank line"},{"slug":"frontmatter/crlf","label":"Frontmatter: carriage return"},{"slug":"frontmatter/markup","label":"Frontmatter: markup"},{"slug":"frontmatter/quoted","label":"Frontmatter: quoted"},{"slug":"frontmatter/spaces","label":"Frontmatter: spaces"},{"slug":"headings/bom","label":"Headings: byte order mark"},{"slug":"headings/closing","label":"Headings: closing"},{"slug":"headings/code-span","label":"Headings: code span"},{"slug":"headings/comment","label":"Headings: comment"},{"slug":"headings/crlf","label":"Headings: carriage return"},{"slug":"headings/indented","label":"Headings: indented"},{"slug":"headings/markup","label":"Headings: markup"},{"slug":"headings/repeat-atx","label":"Headings: repeat ATX"},{"slug":"headings/repeat-html","label":"Headings: repeat HTML"},{"slug":"headings/repeat-setext","label":"Headings: repeat setext"},{"slug":"headings/setext-first","label":"Headings: setext first"}]}]'
 got=$(cd "$site" && node --input-type=module -e '
 import { readSettings, root } from "./src/settings.mjs";
 import { sidebar } from "./src/requirements.mjs";
-console.log(JSON.stringify(sidebar(readSettings(), root).slice(0, 5)));
+console.log(JSON.stringify(sidebar(readSettings(), root)));
 ')
 if [ "$got" != "$want" ]; then
-  echo "the sidebar starts with $got"
+  echo "the sidebar is $got"
   echo "want $want"
   exit 1
 fi
@@ -204,6 +208,18 @@ echo "the sidebar lists no document of a dot path, as wanted"
 one="$work/docs/ja/sidebar/beta/one.md"
 cp "$one" "$work/one.md"
 printf '# Beta one\n\nThe index.md of the group links this page.\n' > "$one"
+# CTR-SITE-011: the sidebar still lists the same items, with no page for the
+# document that no document links.
+got=$(cd "$site" && node --input-type=module -e '
+import { readSettings, root } from "./src/settings.mjs";
+import { sidebar } from "./src/requirements.mjs";
+console.log(JSON.stringify(sidebar(readSettings(), root)));
+')
+if [ "$got" != "$want" ]; then
+  echo "with a document that no document links, the sidebar is $got"
+  echo "want $want"
+  exit 1
+fi
 if npm --prefix "$site" run check-site -- --site-name "$prefix" > "$work/out.txt" 2>&1; then
   echo "check-site passed with a document that no link reaches"
   exit 1

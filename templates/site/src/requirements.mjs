@@ -425,40 +425,33 @@ export function linkTarget(settings, root, file, href) {
 // sidebar returns the items of the sidebar of Starlight in the reading order
 // (CTR-SITE-011). Each "##" heading of the entry document makes a group of
 // the top level. Each index.md first places its own links, then fills the
-// groups of the directories that it links to, from their index.md. A page or
-// a group that a link places shows the text of the link. Each page shows
-// once, where it is first placed. The entry document is not listed: the
-// name of the site at the top left opens it. A page that no index.md places
-// goes, in path order, to
-// the end of the deepest group that holds it, or to the end of the top
-// level. A group that holds only the page of its index.md shows as that
-// page (CTR-SITE-015). The items name no directory above docs_dir
-// (CTR-SITE-012).
+// groups of the directories that it links to, from their index.md. In the
+// group of a directory, only the links to the documents below that directory
+// place a page. A page or a group that a link places shows the text of the
+// link. Each page shows once, where it is first placed. A page that this walk
+// does not reach is not listed. The entry document is not listed: the name of
+// the site at the top left opens it. A group that holds only the page of its
+// index.md shows as that page (CTR-SITE-015). The items name no directory
+// above docs_dir (CTR-SITE-012).
 export function sidebar(settings, root) {
   const docs = join(root, settings.docsDir);
   const path = (file) => relative(docs, file).split(sep).join("/");
-  const pages = markdownFiles(docs).map(path).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const placed = new Set();
-  const groups = new Map();
   const indexes = new Map();
   const top = [];
   // label returns the text of a link as a label, with no code span quotes.
   const label = (link) => link.text.replace(/`/g, "").trim();
   // group returns a new group of the directory dir, with the page of its
-  // index.md first when one exists. Its label is the text of the link, or the
-  // title of the index.md, or the name.
-  const group = (dir, name, text = "") => {
+  // index.md first. Its label is the text of the link, or the title of the
+  // index.md.
+  const group = (dir, text) => {
     const index = `${dir}/index.md`;
-    const items = [];
-    const item = { label: name, items };
-    if (pages.includes(index)) {
-      item.label = documentTitle(readFileSync(join(docs, index), "utf8"), join(docs, index));
-      items.push({ slug: pageID(index) });
-      indexes.set(item, pageID(index));
-      placed.add(index);
-    }
-    if (text !== "") item.label = text;
-    groups.set(dir, item);
+    const item = {
+      label: text === "" ? documentTitle(readFileSync(join(docs, index), "utf8"), join(docs, index)) : text,
+      items: [{ slug: pageID(index) }],
+    };
+    indexes.set(item, pageID(index));
+    placed.add(index);
     return item;
   };
   // place puts the pages that the links of the document file go to into
@@ -474,7 +467,7 @@ export function sidebar(settings, root) {
       if (placed.has(page) || (dir !== "" && !page.startsWith(`${dir}/`))) continue;
       if (basename(page) === "index.md") {
         const sub = page.slice(0, -"/index.md".length);
-        const item = group(sub, sub, label(link));
+        const item = group(sub, label(link));
         items.push(item);
         found.push([sub, item]);
       } else {
@@ -491,9 +484,9 @@ export function sidebar(settings, root) {
       fill(place(file, sourceLinks(readFileSync(file, "utf8")), dir, item.items));
     }
   };
-  if (pages.includes("index.md")) {
+  const file = join(docs, "index.md");
+  if (existsSync(file) && statSync(file).isFile()) {
     placed.add("index.md");
-    const file = join(docs, "index.md");
     const found = [];
     for (const section of sections(readFileSync(file, "utf8"))) {
       const items = section.label === undefined ? top : [];
@@ -502,26 +495,9 @@ export function sidebar(settings, root) {
     }
     fill(found);
   }
-  // The remaining pages, in path order, go to the deepest group that holds
-  // them. A directory between that group and the page becomes a group.
-  for (const page of pages.filter((page) => !placed.has(page))) {
-    if (placed.has(page)) continue;
-    const parts = page.split("/").slice(0, -1);
-    let depth = parts.length;
-    while (depth > 0 && !groups.has(parts.slice(0, depth).join("/"))) depth--;
-    let items = depth > 0 ? groups.get(parts.slice(0, depth).join("/")).items : top;
-    for (let i = depth + 1; i <= parts.length; i++) {
-      const item = group(parts.slice(0, i).join("/"), parts[i - 1]);
-      items.push(item);
-      items = item.items;
-    }
-    if (placed.has(page)) continue;
-    placed.add(page);
-    items.push({ slug: pageID(page) });
-  }
   // collapse turns each group that holds only the page of its index.md into
-  // that page, with the label of the group. A group without an index.md, of
-  // a heading or of a directory with no index.md, stays a group.
+  // that page, with the label of the group. A group of a heading has no
+  // index.md, and stays a group.
   const collapse = (items) =>
     items.map((item) => {
       if (item.items === undefined) return item;

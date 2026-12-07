@@ -154,8 +154,9 @@ for (const path of documentPages) {
 
 // CTR-SITE-011: the sidebar of the page of the entry document starts with
 // the link to the dashboard page, then lists the pages of sidebar() in its
-// order, and each page of a document once, but the page of the entry
-// document, which the name of the site opens, not at all. After the dashboard
+// order, and each page of a document at most once, but the page of the entry
+// document, which the name of the site opens, not at all. A page that the
+// links of sidebar() do not reach is not listed. After the dashboard
 // link, the top level follows the order of the links of the entry document.
 // CTR-SITE-012: no item or group of the top level is named after a part of
 // docs_dir, unless a directory of the documents has that name.
@@ -175,7 +176,7 @@ for (const path of documentPages) {
     const url = decoded(`${settings.base}${relative(dist, dirname(path)).split(sep).join("/")}${dirname(path) === dist ? "" : "/"}`);
     const count = links.filter((item) => item.url === url).length;
     const times = url === decoded(settings.base) ? 0 : 1;
-    if (count !== times) problems.push(`${url}: the page shows ${count} times in the sidebar, want ${times}`);
+    if (count > times) problems.push(`${url}: the page shows ${count} times in the sidebar, want at most ${times}`);
   }
   // The first item of each item of the top level: the link, or the first
   // link of the group.
