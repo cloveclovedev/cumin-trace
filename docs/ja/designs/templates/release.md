@@ -95,8 +95,8 @@ jobs:
 このリポジトリは Immutable releases を有効にしている。公開したリリースの tag は動かせず、消せない。添付したファイルも変えられない。リリースを消しても、同じ tag 名はもう使えない。公開したあとで問題に気づいたら、直して次のパッチバージョンを出す。
 
 - 理由: Action の利用者は tag で Action を参照する。公開した tag が別のコミットを指すと、利用者の workflow が、利用者の変更なしに別のコードを動かす。Immutable releases なら、管理者でも tag を付け替えられない。このリポジトリの tag のルールセット (`cumin-tags`) も tag の作成、更新、削除を止めるが、bypass の一覧に管理者のロールがあるので、管理者は付け替えられる。
-- `gh release create` は、ファイルを付けるとき、ドラフトで作ってファイルを載せ終えてから公開する。公開のあとにファイルを足さないので、Immutable releases でも動く (下の「未確認」)。載せるのに失敗したとき、`gh` はドラフトを消す。job が途中で止まると (`timeout-minutes` や手での取り消し)、ドラフトは残る。
-- Immutable releases を有効にする前のリリース (v0.1.4 まで) は、Immutable にならない (2026-12-06 に `gh release view v0.1.4 --json isImmutable` が `false` を返した)。これらの tag は、tag のルールセットだけが守る。v0.1.5 からは Immutable になるので、利用者を新しいバージョンに上げれば守りが揃う。
+- `gh release create` は、ファイルを付けるとき、ドラフトで作ってファイルを載せ終えてから公開する。公開のあとにファイルを足さないので、Immutable releases でも動く (下の「確かめたこと」の v0.1.5 のリリース)。載せるのに失敗したとき、`gh` はドラフトを消す。job が途中で止まると (`timeout-minutes` や手での取り消し)、ドラフトは残る。
+- Immutable releases を有効にする前のリリース (v0.1.4 まで) は、Immutable にならない (2026-12-06 に `gh release view v0.1.4 --json isImmutable` が `false` を返した)。これらの tag は、tag のルールセットだけが守る。v0.1.5 からは Immutable である (2026-12-07 に `gh release view v0.1.5 --json isImmutable` が `true` を返した)。利用者を v0.1.5 以降に上げれば守りが揃う。
 
 ## Action
 
@@ -338,7 +338,5 @@ jobs:
 
 GitHub のランナーの上の実行 (2026-12-06): v0.1.3 の Action を使うプロダクトの Pull Request で、check とサイトの検査の workflow が通った。公開リポジトリ (cumin-works、press-start) と、同じ組織の非公開リポジトリで通った。v0.1.4 の Action は、ほかのアカウントの非公開リポジトリでも、check、サイトの検査、`main` のサイトの workflow で通った。Action は、特定の tag のファイルを取る URL (`releases/download/v0.1.3/<file>`) からバイナリと `checksums.txt` を取れた。公式のページは `releases/latest/download/` の形だけを書いている。
 
-未確認 (自分の推論):
-
-- Immutable releases を有効にしたあとの `release.yml` の実行。`gh` のソースからは動くと読めるが、有効にしたあとのリリースはまだない。次のリリースで確かめる。
+GitHub のランナーの上の実行 (2026-12-07): Immutable releases を有効にしたあとの最初のリリース v0.1.5 で、`release.yml` が通った。リリースはドラフトでなく、Immutable で、4つのバイナリと `checksums.txt` が付いた。公開のあとも、`gh release edit v0.1.5 --notes-file <file>` でノートを書き換えられた。
 
