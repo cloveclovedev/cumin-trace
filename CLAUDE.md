@@ -72,3 +72,4 @@ gofmt -l .                   # must print nothing
 
 - Conventional Commits, and one purpose for each pull request.
 - A pull request says what changed, how it was checked (what, how, result), and whether documents changed.
+- A pull request with a breaking change marks it with `!` in its title, and adds a section "Release notes": what breaks in a product, and the fix. The Maintainer copies it into the notes of the release.
