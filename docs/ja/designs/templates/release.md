@@ -117,7 +117,7 @@ runs:
     - name: Install cumin-trace
       shell: bash
       env:
-        VERSION: v0.1.4
+        VERSION: v0.1.5
       run: |
         case "$RUNNER_OS/$RUNNER_ARCH" in
           Linux/X64) file=cumin-trace-linux-amd64 ;;
