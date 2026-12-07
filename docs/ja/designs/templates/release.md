@@ -87,6 +87,9 @@ jobs:
 1. `action.yml` の `VERSION` を新しいバージョンにする Pull Request をマージする。
 2. そのコミットに tag (`vX.Y.Z`) を打って push する。
 3. `release.yml` が、バージョンを確かめ、テストを通し、バイナリを載せる。
+4. 破壊的変更 (タイトルに `!` の付いた Pull Request) を含むときは、生成されたノートの先頭に、何が壊れるかと直し方を足す (`gh release edit vX.Y.Z --notes-file <file>`)。その Pull Request の説明に「Release notes」の節があれば、文はそこから取る。
+
+- 4 の理由: `--generate-notes` は Pull Request のタイトルを並べるだけで、プロダクトで何が失敗し、どう直すかを書かない。ノートはファイルに持たないので、公開のあとに Maintainer が足す。ノートは Immutable releases でも書き換えられる (下の「確かめたこと」)。
 
 1 を忘れると、3 が最初の step で止まり、リリースはできない。`action.yml` を直してから tag を打ち直す。
 
